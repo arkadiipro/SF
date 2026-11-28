@@ -1,0 +1,1661 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Chess Inspector — аналіз шахових партій PGN за допомогою Stockfish.">
+  <title>Chess Inspector — аналіз шахових партій</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+:root{color-scheme:dark;--bg:#090e1b;--surface:#111a2c;--surface-2:#151f33;--surface-3:#1b2940;--line:rgba(173,195,230,.105);--text:#edf3ff;--muted:#8796b2;--muted-2:#62718d;--blue:#6da9ff;--blue-2:#4587e8;--cyan:#7bd7ed;--green:#48c99a;--yellow:#e8bd63;--orange:#e99455;--red:#f07176;--radius:17px}
+*{box-sizing:border-box}html{min-width:320px;background:var(--bg)}body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--text);background:radial-gradient(ellipse at 48% -24%,rgba(51,103,177,.18),transparent 48%),var(--bg);min-height:100vh}button,select,textarea{font:inherit}button{cursor:pointer}.app-shell{max-width:1580px;margin:auto;padding:0 34px 24px}.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#1f4776,#162a4b);color:#9dc9ff;font-size:28px;box-shadow:inset 0 0 0 1px rgba(132,183,255,.2)}.brand-copy{display:flex;flex-direction:column;line-height:1.05}.brand-copy strong{font-size:15px;letter-spacing:1.7px;font-weight:900}.brand-copy strong span{color:var(--blue)}.brand-copy small{font-size:9px;letter-spacing:2.4px;color:var(--muted-2);margin-top:5px;font-weight:800}.topbar-right{display:flex;align-items:center;gap:10px}.engine-pill{height:35px;padding:0 12px;border:1px solid var(--line);border-radius:30px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:800;margin-right:8px}.status-dot{height:7px;width:7px;border-radius:50%;background:#68758d;box-shadow:0 0 0 3px rgba(104,117,141,.12)}.engine-pill.ready .status-dot{background:var(--green);box-shadow:0 0 0 3px rgba(72,201,154,.12)}.engine-pill.loading .status-dot{background:var(--yellow);box-shadow:0 0 0 3px rgba(232,189,99,.12)}.button{height:40px;border-radius:10px;padding:0 15px;border:1px solid transparent;font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s ease;white-space:nowrap}.button:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.5)}.button-primary{background:#213d65;color:#cde1ff;border-color:rgba(110,169,255,.18)}.button-primary:hover:not(:disabled){background:#2a4c7b}.button-quiet{color:#b3c0d6;background:transparent;border-color:var(--line)}.button-quiet:hover{background:rgba(255,255,255,.04)}.button-accent{color:#091526;background:linear-gradient(135deg,#81baff,#5d9df5);box-shadow:0 6px 18px rgba(65,136,230,.17)}.button-accent:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}.button-outline{color:#cbd7e9;border-color:var(--line);background:rgba(255,255,255,.02)}.button-outline:hover{background:rgba(255,255,255,.05)}.button-plus{font-size:18px;font-weight:500}.welcome-row{padding:31px 1px 23px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.eyebrow,.panel-kicker{font-size:9px;letter-spacing:2px;font-weight:900;color:#7c9bc9}.eyebrow{display:flex;align-items:center;gap:9px}.eyebrow-line{height:1px;width:19px;background:var(--blue)}h1{font-size:31px;letter-spacing:-.7px;line-height:1.1;margin:9px 0 5px;font-weight:900}h1 span{color:#78adf7}.welcome-subtitle{color:var(--muted);font-size:13px;margin:0}.welcome-actions{display:flex;gap:9px}.analyze-icon{font-size:10px}.card{background:linear-gradient(145deg,rgba(19,29,48,.97),rgba(15,24,41,.98));border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 35px rgba(0,0,0,.12)}.game-meta{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:17px}.player-meta{display:flex;align-items:center;gap:10px;min-width:180px}.avatar{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:23px}.avatar-white{background:linear-gradient(145deg,#e7edf7,#a8b9d1);color:#263c5a}.avatar-black{background:linear-gradient(145deg,#33445f,#17243a);color:#d9e3f4}.player-text{display:flex;flex-direction:column;line-height:1.15}.player-text strong{font-size:12px;font-weight:900}.player-text span{font-size:10px;color:var(--muted);margin-top:4px}.player-meta-right{justify-content:flex-end}.player-text-right{text-align:right}.meta-center{display:flex;flex-direction:column;align-items:center;gap:3px}.meta-event{font-size:11px;font-weight:800;color:#c5d3e9}.meta-date{font-size:10px;color:var(--muted-2)}.workspace{display:grid;grid-template-columns:minmax(400px,1.13fr) minmax(265px,.82fr) minmax(275px,.82fr);align-items:stretch;gap:16px}.board-column{min-width:0}.board-topline{height:36px;display:flex;justify-content:space-between;align-items:flex-start;padding:0 2px}.side-label{display:flex;align-items:center;gap:8px;font-size:11px;color:#c6d2e5;font-weight:800}.side-dot{height:8px;width:8px;border-radius:50%}.white-dot{background:#e6edf8;box-shadow:0 0 0 3px rgba(230,237,248,.09)}.black-dot{background:#6a7b9a;box-shadow:0 0 0 3px rgba(106,123,154,.13)}.board-tools{display:flex;align-items:center;gap:12px}.tiny-label{color:var(--muted);font-size:10px;font-weight:800}.icon-button{width:29px;height:29px;border:1px solid var(--line);border-radius:8px;background:#18243a;color:#aebed7;font-size:18px;display:grid;place-items:center;line-height:1}.icon-button:hover{background:#263a58}.board-wrap{position:relative;padding-left:34px;max-width:620px;margin:0 auto}.eval-bar{position:absolute;left:0;top:0;bottom:0;width:23px;background:#1c2940;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center}.eval-bar-white{position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(180deg,#f0f3f7,#c7d2e1);transition:height .3s ease}.eval-bar-score{z-index:1;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;font-weight:900;color:#18263b;text-shadow:0 1px rgba(255,255,255,.3)}.chessboard{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:5px solid #22314a;border-radius:7px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.24);position:relative}.square{border:0;border-radius:0;padding:0;position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}.square.light{background:#d6dfeb}.square.dark{background:#708aa9}.square.last-from,.square.last-to{background:#c7c46d}.square::before{content:"";position:absolute;inset:0;pointer-events:none;background:transparent}.square.selected::before{background:rgba(103,167,255,.35);box-shadow:inset 0 0 0 3px rgba(79,145,237,.9)}.piece{font-family:'DejaVu Sans',serif;font-size:clamp(25px,4.3vw,57px);line-height:1;position:relative;z-index:1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25));user-select:none}.piece.white-piece{color:#fff;text-shadow:0 1px 1px #31445e,0 0 2px #26384f}.piece.black-piece{color:#172438;text-shadow:0 1px 1px rgba(255,255,255,.13)}.coord{position:absolute;z-index:2;font-size:9px;font-weight:900;opacity:.85;line-height:1}.coord-rank{top:3px;left:4px}.coord-file{bottom:2px;right:4px}.light .coord{color:#60748f}.dark .coord{color:#e0e9f4}.board-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 15px}.navigation{display:flex;gap:5px}.nav-button{width:33px;height:29px;border:1px solid var(--line);border-radius:7px;background:#151f32;color:#a9bad4;font-size:19px;line-height:1}.nav-button:hover:not(:disabled){background:#263b5b;color:#fff}.nav-button:disabled{opacity:.3;cursor:not-allowed}.nav-play{color:#8ebcff}.board-hint{font-size:9px;color:var(--muted-2)}.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mini-stat{min-width:0;border:1px solid var(--line);border-radius:11px;background:rgba(19,29,48,.6);height:62px;padding:9px;display:flex;align-items:center;gap:8px}.mini-stat-icon{height:29px;width:29px;flex:0 0 29px;border-radius:9px;background:rgba(105,167,250,.12);display:grid;place-items:center;color:#8bbcff;font-size:19px}.black-stat-icon{color:#a7b5cc;background:rgba(166,185,214,.09)}.mini-stat div{display:flex;flex-direction:column;min-width:0}.mini-stat strong{font-size:14px;line-height:1.1}.mini-stat small{font-size:8px;color:var(--muted);white-space:nowrap;margin-top:3px}.moves-panel,.analysis-panel{min-width:0;min-height:100%;display:flex;flex-direction:column;overflow:hidden}.panel-heading{display:flex;align-items:center;justify-content:space-between;padding:18px 17px 11px}.panel-heading h2{font-size:17px;margin:3px 0 0;font-weight:900;letter-spacing:-.2px}.panel-kicker{font-size:8px;letter-spacing:1.6px}.count-badge{height:24px;min-width:27px;padding:0 7px;border-radius:8px;display:grid;place-items:center;background:#1c2c46;color:#9fc5ff;font-size:10px;font-weight:900}.moves-legend{display:flex;gap:10px;padding:0 17px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.moves-legend span{display:flex;align-items:center;gap:5px;font-size:8px;color:var(--muted)}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:0 0 7px}.dot-good{background:var(--green)}.dot-inaccuracy{background:var(--yellow)}.dot-mistake{background:var(--orange)}.dot-blunder{background:var(--red)}.moves-list{height:clamp(330px,43vw,480px);overflow:auto;padding:7px 10px 8px;scrollbar-width:thin;scrollbar-color:#33445f transparent}.empty-moves{min-height:280px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px;color:var(--muted)}.empty-icon{font-size:32px;color:#6489b9;margin-bottom:10px}.empty-moves strong{font-size:12px;color:#c7d4e7}.empty-moves span{max-width:185px;font-size:10px;line-height:1.5;margin-top:6px}.move-row{height:34px;display:grid;grid-template-columns:29px 1fr 1fr;align-items:center;border-radius:7px;gap:4px;padding:0 5px;margin-bottom:2px}.move-row:nth-child(odd){background:rgba(255,255,255,.018)}.move-number{font-size:9px;color:var(--muted-2);font-weight:800}.move-cell{height:27px;border:0;border-radius:5px;background:transparent;color:#cbd7e9;text-align:left;padding:0 7px;font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px;min-width:0}.move-cell:hover{background:rgba(114,165,236,.12)}.move-cell.active{background:rgba(93,150,232,.2);color:#e4efff;box-shadow:inset 0 0 0 1px rgba(111,171,250,.25)}.move-cell .move-mark{width:6px;height:6px;border-radius:50%;flex:0 0 6px}.move-cell.best .move-mark{background:var(--green)}.move-cell.inaccuracy .move-mark{background:var(--yellow)}.move-cell.mistake .move-mark{background:var(--orange)}.move-cell.blunder .move-mark{background:var(--red)}.move-san{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.moves-bottom{height:40px;border-top:1px solid var(--line);margin-top:auto;padding:0 15px;display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--muted-2)}.text-button{border:0;background:transparent;color:#8ab8fb;font-weight:900;font-size:10px;padding:5px}.text-button:hover{color:#c0ddff}.analysis-panel{position:relative}.analysis-heading{padding-bottom:13px}.engine-version{font-size:9px;color:#8eacd4;background:#1c2d48;border:1px solid rgba(115,166,234,.12);border-radius:6px;padding:4px 7px;font-weight:900}.analysis-empty{padding:35px 22px 40px;display:flex;flex-direction:column;align-items:center;text-align:center}.engine-emblem{height:60px;width:60px;border-radius:20px;background:linear-gradient(145deg,#203d64,#182a46);display:grid;place-items:center;color:#8dbdf9;font-size:36px;box-shadow:inset 0 0 0 1px rgba(129,182,255,.13);margin-bottom:15px}.analysis-empty strong{font-size:13px}.analysis-empty p{font-size:10px;line-height:1.55;color:var(--muted);max-width:190px;margin:6px 0 0}.analysis-content{padding:0 17px 12px}.hidden{display:none!important}.selected-move-top{display:flex;align-items:center;justify-content:space-between}.move-quality{font-size:10px;font-weight:900;padding:5px 8px;border-radius:6px;background:rgba(72,201,154,.12);color:var(--green)}.move-quality.inaccuracy{background:rgba(232,189,99,.13);color:var(--yellow)}.move-quality.mistake{background:rgba(233,148,85,.13);color:var(--orange)}.move-quality.blunder{background:rgba(240,113,118,.13);color:var(--red)}.move-loss{font-size:10px;color:var(--muted);font-weight:900}.selected-move-title{font-size:21px;font-weight:900;margin-top:10px}.analysis-explanation{font-size:10px;line-height:1.6;color:var(--muted);margin:5px 0 14px;min-height:32px}.analysis-divider{height:1px;background:var(--line);margin:0 0 11px}.engine-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}.engine-line-label{font-size:9px;color:var(--muted)}.engine-line strong{font-size:11px;font-weight:900;text-align:right}.best-move{color:#8dc5ff}.pv-block{margin-top:13px;padding:10px 11px;border-radius:9px;background:rgba(6,12,23,.34);border:1px solid var(--line)}.pv-block p{font-size:10px;line-height:1.55;color:#b6c8e3;margin:5px 0 0;word-break:break-word}.analysis-progress{padding:12px 17px 18px}.progress-top,.progress-bottom{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#bac9df}.progress-top strong{color:#9dc5ff}.progress-track{height:7px;background:#202e46;border-radius:20px;overflow:hidden;margin:10px 0 8px}.progress-fill{width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#4d91e8,#80c8ef);transition:width .2s}.progress-bottom{font-size:9px;color:var(--muted)}.cancel-button{color:#f29a9d}.analysis-settings{margin-top:auto;border-top:1px solid var(--line);padding:13px 16px 16px}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.setting-row label{font-size:10px;color:#b4c3da;font-weight:800}.setting-row select{background:#18253b;border:1px solid var(--line);border-radius:7px;color:#d9e5f6;padding:6px 7px;font-size:9px;outline:0}.setting-note{font-size:9px;color:var(--muted-2);line-height:1.45;margin:8px 0 11px}.button-full{width:100%;height:37px;font-size:10px}.bottom-grid{display:grid;grid-template-columns:1.8fr 1fr;gap:16px;margin-top:16px}.evaluation-card,.mistakes-card{min-width:0}.evaluation-card .panel-heading,.mistakes-card .panel-heading{padding-bottom:0}.chart-unit{font-size:9px;color:var(--muted-2)}.chart-wrap{height:170px;position:relative;padding:9px 14px 12px}.chart-wrap canvas{width:100%;height:100%;display:block}.chart-empty{position:absolute;inset:12px;display:grid;place-items:center;color:var(--muted-2);font-size:10px;pointer-events:none}.mistake-summary{padding:12px 18px 5px}.mistake-summary-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(173,195,230,.065)}.summary-label{display:flex;align-items:center;gap:8px;font-size:10px;color:#b7c6dc}.mistake-summary-row strong{font-size:12px}.summary-foot{padding:6px 18px 14px;color:var(--muted-2);font-size:9px}.summary-symbol{font-size:18px;color:#8db8ef}.footer{display:flex;justify-content:space-between;gap:15px;padding:18px 2px 0;color:#52617c;font-size:9px;letter-spacing:.3px}.footer i{color:#7ea9e6;font-style:normal}.modal-backdrop{position:fixed;z-index:20;inset:0;background:rgba(3,7,14,.78);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}.modal-card{width:min(620px,100%);background:#121d30;border:1px solid rgba(152,185,230,.17);border-radius:17px;box-shadow:0 25px 90px rgba(0,0,0,.5);padding:19px}.modal-header{display:flex;justify-content:space-between;align-items:center}.modal-header h2{margin:3px 0 0;font-size:19px}.modal-description{font-size:11px;color:var(--muted);line-height:1.5}.modal-card textarea{width:100%;height:245px;resize:vertical;background:#0b1424;border:1px solid var(--line);border-radius:10px;color:#dce8f8;padding:12px;font-family:ui-monospace,monospace;font-size:11px;line-height:1.6;outline:0}.modal-card textarea:focus{border-color:rgba(111,173,255,.5)}.modal-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:12px}.error-text{font-size:10px;color:#f18c92}.toast{position:fixed;z-index:30;left:50%;bottom:23px;transform:translate(-50%,15px);opacity:0;pointer-events:none;padding:10px 15px;border:1px solid rgba(144,178,228,.2);border-radius:10px;background:#1a2941;color:#dce9fb;font-size:11px;font-weight:800;box-shadow:0 12px 35px rgba(0,0,0,.35);transition:.22s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1120px){.workspace{grid-template-columns:minmax(360px,1.05fr) minmax(270px,.8fr)}.analysis-panel{grid-column:2;min-height:0}.moves-panel{grid-column:2;grid-row:1}.moves-list{height:clamp(270px,38vw,390px)}.board-column{grid-row:1 / span 2}.analysis-empty{padding:22px}.analysis-settings{margin-top:5px}.bottom-grid{grid-template-columns:1.3fr 1fr}}
+@media(max-width:760px){.app-shell{padding:0 14px 18px}.topbar{height:67px}.brand-mark{width:36px;height:36px;font-size:24px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:7px}.topbar-right{gap:6px}.engine-pill{display:none}.topbar .button{height:35px;padding:0 10px;font-size:10px}.welcome-row{padding:23px 1px 16px;align-items:flex-start;flex-direction:column}.welcome-actions{width:100%}.welcome-actions .button{flex:1}.welcome-row h1{font-size:27px}.welcome-subtitle{font-size:11px;max-width:460px}.game-meta{height:62px;padding:0 11px;margin-bottom:12px}.player-meta{min-width:0;gap:7px}.avatar{width:31px;height:31px;font-size:20px}.player-text strong{font-size:10px}.player-text span{font-size:8px}.meta-center{max-width:35%;text-align:center}.meta-event{font-size:9px}.meta-date{font-size:8px}.workspace{grid-template-columns:minmax(0,1fr);gap:12px}.board-column{grid-row:auto}.moves-panel,.analysis-panel{grid-column:auto;grid-row:auto}.board-wrap{max-width:min(100%,560px);padding-left:25px}.eval-bar{width:18px}.chessboard{border-width:4px}.piece{font-size:clamp(25px,8vw,52px)}.coord{font-size:7px}.board-footer{padding:9px 1px 12px}.board-hint{font-size:8px}.mini-stats{gap:5px}.mini-stat{height:57px;padding:6px;gap:5px}.mini-stat-icon{width:25px;height:25px;flex-basis:25px;font-size:15px}.mini-stat strong{font-size:12px}.mini-stat small{font-size:7px}.moves-list{height:280px}.analysis-panel{min-height:0}.analysis-empty{padding:22px}.analysis-settings{margin-top:0}.bottom-grid{grid-template-columns:1fr;gap:12px;margin-top:12px}.chart-wrap{height:150px}.footer{font-size:8px}.modal-card{padding:15px}.modal-card textarea{height:210px}}
+@media(max-width:410px){.app-shell{padding-left:10px;padding-right:10px}.topbar .button-quiet{display:none}.welcome-row h1{font-size:24px}.welcome-actions .button{font-size:9px;padding:0 8px}.game-meta{padding:0 8px}.meta-center{max-width:30%}.player-text span{display:none}.board-hint{display:none}.mini-stat{flex-direction:column;justify-content:center;align-items:flex-start;height:59px}.mini-stat-icon{display:none}.mini-stat small{font-size:7px}}
+
+/* Coach / explanation layer */
+.reason-card{margin:10px 0;padding:10px 11px;border:1px solid rgba(130,170,225,.13);border-radius:9px;background:rgba(10,20,36,.62)}
+.reason-card p{margin:5px 0 0;color:#b9cbe5;font-size:10px;line-height:1.55}
+.reason-title{font-size:8px;font-weight:900;letter-spacing:.8px;color:#85a9d9}
+.reply-card{border-color:rgba(234,161,91,.17);background:rgba(69,43,25,.13)}
+.reply-card .reason-title{color:#e4b17e}
+.hint-panel{margin:13px 0 4px;padding:12px;border:1px solid rgba(111,173,255,.22);border-radius:11px;background:linear-gradient(145deg,rgba(31,58,91,.45),rgba(14,27,46,.55))}
+.hint-heading{display:flex;align-items:center;gap:9px}
+.hint-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:rgba(111,173,255,.13);color:#a9ceff;font-size:16px}
+.hint-heading strong{display:block;color:#e4efff;font-size:10px;font-weight:900}
+.hint-heading small{display:block;color:#8195b4;font-size:8px;margin-top:2px}
+.hint-panel>p{min-height:34px;margin:10px 0;color:#b8c9e2;font-size:9px;line-height:1.6}
+.hint-actions{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.hint-actions>span{font-size:9px;color:#758baa;font-weight:900;font-variant-numeric:tabular-nums}
+.hint-button{height:30px;min-width:130px;padding:0 10px;font-size:9px}
+.hint-button:disabled{opacity:.5;cursor:default}
+.square.hint-from{position:relative;box-shadow:inset 0 0 0 4px rgba(90,202,153,.92)!important;z-index:1}
+.square.hint-to{position:relative;box-shadow:inset 0 0 0 4px rgba(247,197,92,.96)!important;z-index:1}
+.square.hint-from:after,.square.hint-to:after{content:"";position:absolute;inset:5px;border:1px solid rgba(13,25,38,.25);border-radius:4px;pointer-events:none}
+@media(max-width:760px){.reason-card{padding:10px}.hint-panel{padding:11px}.hint-actions{align-items:center}.hint-button{min-width:125px}}
+
+/* Local two-player game mode */
+.square{appearance:none;-webkit-appearance:none;outline:0;cursor:pointer}
+.square:disabled{cursor:default;opacity:1}
+.square:not(:disabled):focus-visible{z-index:3;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9)}
+.square.legal-target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:rgba(12,28,45,.32);z-index:2;pointer-events:none}
+.square.legal-capture:after{content:"";position:absolute;inset:4%;border:5px solid rgba(20,35,52,.34);border-radius:50%;z-index:2;pointer-events:none}
+.square.selected{z-index:2}
+.square.selected:before{background:rgba(103,167,255,.4);box-shadow:inset 0 0 0 3px rgba(37,112,214,.95)}
+.move-cell.unrated{color:#b7c9e2}
+.play-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;padding:0 2px 13px}
+.play-instructions{display:flex;align-items:center;gap:8px;min-width:0;flex:1;color:#8296b5;font-size:9px;line-height:1.45}
+.play-live-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:#48c99a;box-shadow:0 0 0 3px rgba(72,201,154,.12)}
+.play-control-buttons{display:flex;align-items:center;gap:6px}
+.play-small{height:29px;padding:0 9px;font-size:9px}
+.promotion-card{width:min(360px,100%)}
+.promotion-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}
+.promotion-option{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid var(--line);border-radius:11px;background:#192840;color:#e5efff;font-size:34px}
+.promotion-option:hover{border-color:rgba(111,173,255,.55);background:#243c5e}
+.promotion-option small{font-size:9px;color:#a5b8d5;font-weight:800}
+@media(max-width:760px){.play-controls{padding:0 0 12px}.play-instructions{font-size:8px}.play-small{font-size:8px;padding:0 7px}.promotion-option{min-height:68px}}
+
+.toast{width:min(760px,calc(100vw - 28px));white-space:normal;text-align:center;line-height:1.45;overflow-wrap:anywhere}
+
+/* Play against engine controls + compact mobile layout */
+.play-controls{display:flex;flex-direction:column;align-items:stretch}
+.play-mode-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.play-mode-row label{display:flex;align-items:center;gap:6px;color:#91a5c4;font-size:9px;font-weight:900}
+.play-mode-row select{max-width:150px;background:#18253b;border:1px solid var(--line);border-radius:7px;color:#d9e5f6;padding:6px 8px;font-size:10px}
+.play-instructions{width:100%}
+.play-control-buttons{width:100%;justify-content:flex-end}
+@media(max-width:760px){.play-mode-row{display:grid;grid-template-columns:1fr 1fr}.play-mode-row label{justify-content:space-between}.play-mode-row select{max-width:58%;min-width:0}.topbar{gap:8px}.topbar-right .button-primary{font-size:0;width:38px;padding:0}.topbar-right .button-primary .button-plus{font-size:20px}.welcome-row{padding-top:16px}.game-meta{overflow:hidden}.board-wrap{touch-action:pan-y}.square{touch-action:manipulation;user-select:none;-webkit-user-select:none}}
+
+.training-summary{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 10px}.training-plan{display:grid;gap:7px}.training-item{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;background:rgba(6,12,23,.3);border:1px solid var(--line);border-radius:8px;color:#bacbe2;font-size:10px;line-height:1.5}.training-item b{color:#8dbdf9}.training-plan>span{font-size:10px;color:var(--muted-2)}
+.training-actions{display:flex;gap:10px;margin-top:14px}.puzzle-area{margin-top:16px;padding:15px;border:1px solid var(--line,#334155);border-radius:14px;background:rgba(30,41,59,.38)}.puzzle-top,.puzzle-actions,.puzzle-hint-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.puzzle-top span{font-size:12px;color:var(--muted,#94a3b8)}#puzzlePrompt{line-height:1.5;margin:12px 0}.puzzle-feedback{padding:10px 12px;border-radius:10px;background:rgba(148,163,184,.1);font-size:13px;line-height:1.5}.puzzle-feedback.solved{background:rgba(34,197,94,.13);color:#86efac}.puzzle-feedback.retry{background:rgba(245,158,11,.12);color:#fcd34d}.puzzle-hint-row{margin:12px 0;font-size:12px;color:var(--muted,#94a3b8)}.puzzle-actions{justify-content:flex-end;margin-top:12px}.puzzle-actions button:disabled,.puzzle-hint-row button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:600px){.puzzle-top,.puzzle-hint-row{align-items:flex-start;flex-direction:column}.puzzle-actions{display:grid;grid-template-columns:1fr 1fr}.training-actions button{width:100%}}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Chess Inspector — головна">
+        <span class="brand-mark">♞</span>
+        <span class="brand-copy"><strong>CHESS<span>INSPECTOR</span></strong><small>ANALYSIS STUDIO</small></span>
+      </a>
+      <div class="topbar-right">
+        <div class="engine-pill" id="enginePill"><span class="status-dot"></span><span id="engineStatus">Рушій не запущено</span></div>
+        <button class="button button-quiet" id="newGameBtn" type="button">Нова гра</button>
+        <button class="button button-quiet" id="loadSampleBtn" type="button">Приклад партії</button>
+        <button class="button button-primary" id="openPgnBtn" type="button"><span class="button-plus">＋</span> Завантажити PGN</button>
+        <input id="fileInput" type="file" accept=".pgn,.txt,text/plain" hidden>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> ШАХОВА АНАЛІТИКА</div>
+          <h1>Розбери свою <span>партію.</span></h1>
+          <p class="welcome-subtitle">Грай прямо на дошці або завантаж PGN — Stockfish перевірить кожен хід і пояснить помилки.</p>
+        </div>
+        <div class="welcome-actions">
+          <button class="button button-outline" id="pastePgnBtn" type="button">Вставити PGN</button>
+          <button class="button button-accent" id="analyzeBtn" type="button" disabled><span class="analyze-icon">▶</span> Аналізувати партію</button>
+        </div>
+      </section>
+
+      <section class="game-meta card" aria-label="Інформація про партію">
+        <div class="player-meta">
+          <div class="avatar avatar-white">♔</div>
+          <div class="player-text"><strong id="whiteName">Білі</strong><span id="whiteRating">Гравець 1</span></div>
+        </div>
+        <div class="meta-center"><span class="meta-event" id="eventName">Нова гра · локально на одному пристрої</span><span class="meta-date" id="gameDate">Клікни фігуру, потім поле призначення</span></div>
+        <div class="player-meta player-meta-right">
+          <div class="player-text player-text-right"><strong id="blackName">Чорні</strong><span id="blackRating">Гравець 2</span></div>
+          <div class="avatar avatar-black">♚</div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="board-column">
+          <div class="board-topline">
+            <div class="side-label"><span class="side-dot white-dot"></span><span id="turnLabel">Хід білих</span></div>
+            <div class="board-tools"><span class="tiny-label" id="moveCounter">0 / 0</span><button class="icon-button" id="flipBoardBtn" title="Перевернути дошку" aria-label="Перевернути дошку">⟳</button></div>
+          </div>
+          <div class="board-wrap">
+            <div class="eval-bar" id="evalBar"><div class="eval-bar-white" id="evalBarWhite"></div><span class="eval-bar-score" id="evalBarScore">0.0</span></div>
+            <div class="chessboard" id="chessboard" aria-label="Шахова дошка"></div>
+          </div>
+          <div class="board-footer">
+            <div class="navigation">
+              <button class="nav-button" id="toStartBtn" title="На початок" aria-label="На початок">⏮</button>
+              <button class="nav-button" id="prevBtn" title="Попередній хід" aria-label="Попередній хід">←</button>
+              <button class="nav-button nav-play" id="nextBtn" title="Наступний хід" aria-label="Наступний хід">→</button>
+              <button class="nav-button" id="toEndBtn" title="В кінець" aria-label="В кінець">⏭</button>
+            </div>
+            <div class="board-hint" id="boardHint">Гра: обери фігуру та поле · ← → перегляд ходів</div>
+          </div>
+          <div class="play-controls" id="playControls">
+            <div class="play-mode-row">
+              <label>Режим <select id="opponentMode"><option value="human">Грати удвох</option><option value="engine">Проти Stockfish</option></select></label>
+              <label id="humanSideWrap" class="hidden">Ти граєш <select id="humanSide"><option value="w">Білими</option><option value="b">Чорними</option></select></label>
+              <label id="aiLevelWrap" class="hidden">Складність <select id="aiLevel"><option value="4">Легка</option><option value="7" selected>Середня</option><option value="10">Сильна</option><option value="13">Дуже сильна</option></select></label>
+            </div>
+            <div class="play-instructions"><span class="play-live-dot"></span><span id="playStatusText">Локальна гра: білі ходять першими. Двоє гравців за одним пристроєм.</span></div>
+            <div class="play-control-buttons">
+              <button class="button button-outline play-small" id="undoMoveBtn" type="button" disabled>↶ Назад</button>
+              <button class="button button-outline play-small" id="exportPgnBtn" type="button" disabled>Зберегти PGN</button>
+            </div>
+          </div>
+          <div class="mini-stats" id="miniStats">
+            <div class="mini-stat"><span class="mini-stat-icon">◎</span><div><strong id="whiteAccuracy">—</strong><small>Точність білих</small></div></div>
+            <div class="mini-stat"><span class="mini-stat-icon black-stat-icon">◎</span><div><strong id="blackAccuracy">—</strong><small>Точність чорних</small></div></div>
+            <div class="mini-stat"><span class="mini-stat-icon">⌁</span><div><strong id="analyzedCount">0</strong><small>Проаналізовано ходів</small></div></div>
+          </div>
+        </div>
+
+        <aside class="moves-panel card">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">ПАРТІЯ</span><h2>Ходи</h2></div>
+            <span class="count-badge" id="movesCountBadge">0</span>
+          </div>
+          <div class="moves-legend"><span><i class="legend-dot dot-good"></i>Норма</span><span><i class="legend-dot dot-inaccuracy"></i>Неточність</span><span><i class="legend-dot dot-mistake"></i>Помилка</span><span><i class="legend-dot dot-blunder"></i>Груба</span></div>
+          <div class="moves-list" id="movesList"><div class="empty-moves"><div class="empty-icon">♟</div><strong>Твоя партія починається тут</strong><span>Зроби перший хід на дошці. Можна грати за обидві сторони на одному пристрої.</span></div></div>
+          <div class="moves-bottom"><span id="movesFooterText">Очікування PGN</span><button class="text-button" id="clearGameBtn" type="button" disabled>Очистити</button></div>
+        </aside>
+
+        <aside class="analysis-panel card">
+          <div class="panel-heading analysis-heading">
+            <div><span class="panel-kicker">STOCKFISH ENGINE</span><h2>Аналіз</h2></div>
+            <span class="engine-version">SF 19</span>
+          </div>
+          <div class="analysis-empty" id="analysisEmpty">
+            <div class="engine-emblem">♞</div>
+            <strong>Готовий до аналізу</strong>
+            <p>Зіграй кілька ходів на дошці або завантаж PGN, щоб аналізувати партію.</p>
+          </div>
+          <div class="analysis-content hidden" id="analysisContent">
+            <div class="selected-move-top"><span class="move-quality" id="moveQuality">—</span><span class="move-loss" id="moveLoss">—</span></div>
+            <div class="selected-move-title" id="selectedMoveTitle">Вибери хід</div>
+            <p class="analysis-explanation" id="analysisExplanation">Пояснення з'явиться після аналізу.</p>
+            <div class="reason-card"><span class="reason-title">ЩО СТАЛОСЯ</span><p id="whyBad">—</p></div>
+            <div class="reason-card reply-card"><span class="reason-title">НАЙСИЛЬНІША ВІДПОВІДЬ СУПЕРНИКА</span><p id="opponentReply">—</p></div>
+            <div class="analysis-divider"></div>
+            <div class="engine-line"><span class="engine-line-label">Зіграно</span><strong id="playedMove">—</strong></div>
+            <div class="engine-line"><span class="engine-line-label">Краще було</span><strong class="best-move" id="bestMove">—</strong></div>
+            <div class="engine-line"><span class="engine-line-label">Оцінка після ходу (+ за білих)</span><strong id="positionEval">—</strong></div>
+            <div class="pv-block"><span class="engine-line-label">Краще продовження замість цього ходу</span><p id="bestContinuation">—</p></div>
+            <div class="pv-block"><span class="engine-line-label">Лінія після зіграного ходу</span><p id="principalVariation">—</p></div>
+            <div class="hint-panel">
+              <div class="hint-heading"><span class="hint-icon">✦</span><div><strong>Тренерська підказка</strong><small>Відкривай підказки поступово</small></div></div>
+              <p id="hintText">Спробуй сам знайти сильніший хід. Підказка не відкриє відповідь одразу.</p>
+              <div class="hint-actions"><span id="hintStep">0 / 3</span><button class="button button-outline hint-button" id="hintBtn" type="button">Отримати підказку</button></div>
+            </div>
+          </div>
+          <div class="analysis-progress hidden" id="analysisProgress">
+            <div class="progress-top"><span id="progressLabel">Підготовка рушія…</span><strong id="progressPercent">0%</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-bottom"><span id="progressDetail">Завантаження Stockfish</span><button class="text-button cancel-button" id="cancelAnalysisBtn" type="button">Зупинити</button></div>
+          </div>
+          <div class="analysis-settings">
+            <div class="setting-row"><label for="engineVersionSelect">Версія Stockfish</label><select id="engineVersionSelect"><option value="19.0.1">Stockfish 19 · найновіший</option><option value="18.0.8">Stockfish 18</option><option value="17.1.0">Stockfish 17.1</option></select></div><div class="setting-row" style="margin-top:9px"><label for="engineFlavorSelect">Потужність / розмір</label><select id="engineFlavorSelect"><option value="lite-single">Lite Single · ~1,7 МБ · рекомендовано</option><option value="single">Full Single · ~94 МБ · найсильніший</option><option value="asm">ASM-JS · ~3 МБ · сумісність</option></select></div><div class="setting-row" style="margin-top:9px"><label for="depthSelect">Глибина аналізу</label><select id="depthSelect"><option value="8">8 — швидко</option><option value="10" selected>10 — стандарт</option><option value="12">12 — детальніше</option><option value="15">15 — глибоко</option><option value="18">18 — максимум</option></select></div><div class="setting-row" style="margin-top:10px"><button class="button button-primary" id="loadEngineBtn" type="button">Завантажити / перезапустити Stockfish</button></div>
+            <div class="setting-note">Stockfish автоматично завантажується під час відкриття сайту та зберігається в кеші браузера. Lite — рекомендовано для телефона; Full значно важчий (~94 МБ). Потрібен інтернет лише для першого завантаження.</div>
+            <button class="button button-accent button-full" id="reanalyzeBtn" type="button" disabled>Запустити аналіз</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="bottom-grid">
+        <div class="card evaluation-card">
+          <div class="panel-heading"><div><span class="panel-kicker">ПОЗИЦІЯ</span><h2>Графік оцінки</h2></div><span class="chart-unit">перевага білих / чорних</span></div>
+          <div class="chart-wrap"><canvas id="evaluationChart" width="900" height="220" aria-label="Графік оцінки партії"></canvas><div class="chart-empty" id="chartEmpty">Графік з'явиться після аналізу</div></div>
+        </div>
+        <div class="card mistakes-card">
+          <div class="panel-heading"><div><span class="panel-kicker">ПІДСУМОК</span><h2>Помилки партії</h2></div><span class="summary-symbol">▤</span></div>
+          <div class="mistake-summary" id="mistakeSummary">
+            <div class="mistake-summary-row"><span class="summary-label"><i class="legend-dot dot-inaccuracy"></i>Неточності</span><strong id="inaccuracyCount">0</strong></div>
+            <div class="mistake-summary-row"><span class="summary-label"><i class="legend-dot dot-mistake"></i>Помилки</span><strong id="mistakeCount">0</strong></div>
+            <div class="mistake-summary-row"><span class="summary-label"><i class="legend-dot dot-blunder"></i>Грубі помилки</span><strong id="blunderCount">0</strong></div>
+          </div>
+          <div class="summary-foot" id="summaryFoot">Спочатку потрібно проаналізувати партію</div>
+        </div>
+      </section>
+
+      <section class="card training-card" id="trainingCard" style="margin-top:16px;padding:18px 20px">
+        <div class="panel-heading" style="padding:0 0 10px"><div><span class="panel-kicker">ПЕРСОНАЛЬНИЙ ТРЕНЕР</span><h2>Що варто тренувати</h2></div><span class="engine-version">Зберігається на пристрої</span></div>
+        <p id="trainingSummary" class="training-summary">Після аналізу партії тут з'являться твої типові помилки та короткий план тренування.</p>
+        <div id="trainingPlan" class="training-plan"><span>Зіграйте або завантажте партію та запустіть аналіз.</span></div>
+      </section>
+
+      <footer class="footer"><span>CHESS INSPECTOR <i>•</i> локальний аналіз у браузері</span><span>Engine: Stockfish · Lite Single</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="pgnModal" role="dialog" aria-modal="true" aria-labelledby="pgnModalTitle">
+    <div class="modal-card">
+      <div class="modal-header"><div><span class="panel-kicker">ІМПОРТ ПАРТІЇ</span><h2 id="pgnModalTitle">Встав PGN</h2></div><button class="icon-button" id="closePgnModal" aria-label="Закрити">×</button></div>
+      <p class="modal-description">Встав повний текст партії у форматі PGN. Заголовки та коментарі будуть прочитані автоматично.</p>
+      <textarea id="pgnTextarea" spellcheck="false" placeholder='[Event "Casual Game"]&#10;[White "Player 1"]&#10;[Black "Player 2"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+      <div class="modal-footer"><span id="pgnError" class="error-text"></span><button class="button button-primary" id="importPgnBtn" type="button">Завантажити партію</button></div>
+    </div>
+  </div>
+  <div class="modal-backdrop hidden" id="promotionModal" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
+    <div class="modal-card promotion-card">
+      <div class="modal-header"><div><span class="panel-kicker">ПЕРЕТВОРЕННЯ ПІШАКА</span><h2 id="promotionTitle">Обери фігуру</h2></div></div>
+      <p class="modal-description">На яку фігуру перетворити пішака?</p>
+      <div class="promotion-options">
+        <button class="promotion-option" data-promotion="q" type="button" aria-label="Ферзь">♛<small>Ферзь</small></button>
+        <button class="promotion-option" data-promotion="r" type="button" aria-label="Тура">♜<small>Тура</small></button>
+        <button class="promotion-option" data-promotion="b" type="button" aria-label="Слон">♝<small>Слон</small></button>
+        <button class="promotion-option" data-promotion="n" type="button" aria-label="Кінь">♞<small>Кінь</small></button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module">
+let Chess;
+try {
+  ({ Chess } = await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm'));
+} catch (primaryError) {
+  try {
+    ({ Chess } = await import('https://esm.sh/chess.js@1.4.0'));
+  } catch (fallbackError) {
+    throw new Error('Не вдалося завантажити chess.js. Перевір інтернет та відкрий сайт ще раз.');
+  }
+}
+
+const DEFAULT_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const SAMPLE_PGN = `[Event "Opera Game"]
+[Site "Paris"]
+[Date "1858.??.??"]
+[White "Paul Morphy"]
+[Black "Duke of Brunswick & Count Isouard"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`;
+
+const $ = (id) => document.getElementById(id);
+const dom = {
+  enginePill: $('enginePill'), engineStatus: $('engineStatus'), fileInput: $('fileInput'), openPgnBtn: $('openPgnBtn'),
+  loadSampleBtn: $('loadSampleBtn'), newGameBtn: $('newGameBtn'), pastePgnBtn: $('pastePgnBtn'), analyzeBtn: $('analyzeBtn'), reanalyzeBtn: $('reanalyzeBtn'),
+  pgnModal: $('pgnModal'), pgnTextarea: $('pgnTextarea'), pgnError: $('pgnError'), importPgnBtn: $('importPgnBtn'),
+  closePgnModal: $('closePgnModal'), board: $('chessboard'), flipBoardBtn: $('flipBoardBtn'),
+  whiteName: $('whiteName'), blackName: $('blackName'), whiteRating: $('whiteRating'), blackRating: $('blackRating'),
+  eventName: $('eventName'), gameDate: $('gameDate'), movesList: $('movesList'), movesCountBadge: $('movesCountBadge'),
+  movesFooterText: $('movesFooterText'), clearGameBtn: $('clearGameBtn'), toStartBtn: $('toStartBtn'), prevBtn: $('prevBtn'),
+  nextBtn: $('nextBtn'), toEndBtn: $('toEndBtn'), moveCounter: $('moveCounter'), turnLabel: $('turnLabel'),
+  playControls: $('playControls'), boardHint: $('boardHint'), playStatusText: $('playStatusText'), undoMoveBtn: $('undoMoveBtn'), exportPgnBtn: $('exportPgnBtn'),
+  promotionModal: $('promotionModal'),
+  opponentMode: $('opponentMode'), humanSide: $('humanSide'), aiLevel: $('aiLevel'),
+  humanSideWrap: $('humanSideWrap'), aiLevelWrap: $('aiLevelWrap'),
+  analysisEmpty: $('analysisEmpty'), analysisContent: $('analysisContent'), analysisProgress: $('analysisProgress'),
+  progressLabel: $('progressLabel'), progressPercent: $('progressPercent'), progressDetail: $('progressDetail'),
+  progressFill: $('progressFill'), cancelAnalysisBtn: $('cancelAnalysisBtn'), depthSelect: $('depthSelect'),
+  moveQuality: $('moveQuality'), moveLoss: $('moveLoss'), selectedMoveTitle: $('selectedMoveTitle'),
+  analysisExplanation: $('analysisExplanation'), whyBad: $('whyBad'), opponentReply: $('opponentReply'),
+  playedMove: $('playedMove'), bestMove: $('bestMove'), bestContinuation: $('bestContinuation'),
+  positionEval: $('positionEval'), principalVariation: $('principalVariation'), hintText: $('hintText'),
+  hintStep: $('hintStep'), hintBtn: $('hintBtn'), whiteAccuracy: $('whiteAccuracy'),
+  blackAccuracy: $('blackAccuracy'), analyzedCount: $('analyzedCount'), evalBarWhite: $('evalBarWhite'), evalBarScore: $('evalBarScore'),
+  chart: $('evaluationChart'), chartEmpty: $('chartEmpty'), engineVersionSelect: $('engineVersionSelect'), engineFlavorSelect: $('engineFlavorSelect'), loadEngineBtn: $('loadEngineBtn'), trainingSummary: $('trainingSummary'), trainingPlan: $('trainingPlan'), inaccuracyCount: $('inaccuracyCount'), mistakeCount: $('mistakeCount'),
+  blunderCount: $('blunderCount'), summaryFoot: $('summaryFoot'), toast: $('toast'),
+};
+
+const state = {
+  game: new Chess(),
+  headers: {},
+  moves: [],
+  fens: [DEFAULT_FEN],
+  startFen: DEFAULT_FEN,
+  playMode: true,
+  selectedSquare: null,
+  pendingPromotion: null,
+  currentPly: 0,
+  flipped: false,
+  engine: null,
+  engineReadyPromise: null,
+  engineCancel: null,
+  engineReady: false,
+  activeSearch: null,
+  analysis: [],
+  evaluations: [],
+  analyzed: false,
+  analyzing: false,
+  cancelRequested: false,
+  runId: 0,
+  hintLevel: 0,
+  opponent: 'human',
+  humanColor: 'w',
+  aiDepth: 7,
+  engineVersion: localStorage.getItem('ci-engine-version') || '19.0.1',
+  engineFlavor: localStorage.getItem('ci-engine-flavor') || 'lite-single',
+  aiThinking: false,
+  trainingPuzzle: null,
+  trainingGame: null,
+  trainingQueue: [],
+  trainingIndex: 0,
+};
+
+const PIECES = {
+  wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙',
+  bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟',
+};
+const QUALITY = {
+  best: { label: 'Найкращий хід', className: 'best' },
+  excellent: { label: 'Відмінно', className: 'best' },
+  good: { label: 'Добре', className: 'best' },
+  inaccuracy: { label: 'Неточність', className: 'inaccuracy' },
+  mistake: { label: 'Помилка', className: 'mistake' },
+  blunder: { label: 'Груба помилка', className: 'blunder' },
+};
+
+function showToast(message, duration = 2600) {
+  dom.toast.textContent = message;
+  dom.toast.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => dom.toast.classList.remove('show'), duration);
+}
+
+function setEngineStatus(message, mode = '') {
+  dom.engineStatus.textContent = message;
+  dom.enginePill.classList.remove('ready', 'loading');
+  if (mode) dom.enginePill.classList.add(mode);
+}
+
+function safeHeader(key, fallback) {
+  const value = state.headers[key];
+  return value && value !== '?' && value !== '????.??.??' ? value : fallback;
+}
+
+function invalidateActiveRun() {
+  if (!state.analyzing && !state.engineCancel && !state.activeSearch) return;
+  state.runId += 1;
+  state.cancelRequested = true;
+  if (state.engineCancel) {
+    state.engineCancel(new Error('Аналіз зупинено.'));
+    state.engineCancel = null;
+  }
+  if (state.activeSearch) {
+    const pending = state.activeSearch;
+    state.activeSearch = null;
+    pending.reject(new Error('Аналіз зупинено.'));
+  }
+  state.engine?.terminate();
+  state.engine = null;
+  state.engineReady = false;
+  state.engineReadyPromise = null;
+  state.analyzing = false;
+  setEngineStatus('Рушій не запущено');
+// Automatically preload the selected engine; Cache Storage keeps it between visits.
+ensureEngine().catch((error) => { setEngineStatus('Рушій недоступний'); showToast(error.message || 'Не вдалося завантажити Stockfish.', 5000); });
+dom.humanSideWrap.classList.add('hidden');
+dom.aiLevelWrap.classList.add('hidden');
+}
+
+function importPgn(pgn) {
+  const text = String(pgn || '').trim();
+  if (!text) throw new Error('Встав або вибери PGN-файл.');
+
+  const game = new Chess();
+  try {
+    game.loadPgn(text, { strict: false });
+  } catch (error) {
+    throw new Error(`Не вдалося прочитати PGN: ${error.message || 'перевір синтаксис партії'}`);
+  }
+
+  const moves = game.history({ verbose: true });
+  if (!moves.length) throw new Error('У файлі не знайдено жодного шахового ходу.');
+
+  const headers = game.getHeaders();
+  const startFen = headers.FEN || DEFAULT_FEN;
+  const fens = [startFen, ...moves.map((move) => move.after)];
+
+  invalidateActiveRun();
+  state.game = game;
+  state.headers = headers;
+  state.startFen = startFen;
+  state.playMode = false;
+  state.aiThinking = false;
+  state.selectedSquare = null;
+  state.pendingPromotion = null;
+  state.moves = moves;
+  state.fens = fens;
+  state.currentPly = 0;
+  state.analysis = [];
+  state.evaluations = [];
+  state.analyzed = false;
+  state.cancelRequested = false;
+  state.hintLevel = 0;
+
+  dom.whiteName.textContent = safeHeader('White', 'Білі');
+  dom.blackName.textContent = safeHeader('Black', 'Чорні');
+  dom.whiteRating.textContent = headers.WhiteElo ? `${headers.WhiteElo} рейтингу` : 'Гравець 1';
+  dom.blackRating.textContent = headers.BlackElo ? `${headers.BlackElo} рейтингу` : 'Гравець 2';
+  dom.eventName.textContent = safeHeader('Event', 'Шахова партія');
+  dom.gameDate.textContent = [headers.Date, headers.Site].filter((v) => v && v !== '????.??.??').join(' · ') || 'PGN імпортовано';
+
+  dom.analyzeBtn.disabled = false;
+  dom.reanalyzeBtn.disabled = false;
+  dom.clearGameBtn.disabled = false;
+  dom.movesCountBadge.textContent = moves.length;
+  dom.movesFooterText.textContent = `${moves.length} півходів · ${headers.Result || '*'}`;
+  dom.playControls.classList.add('hidden');
+  dom.boardHint.textContent = 'Перегляд партії: ← → або кнопки під дошкою';
+  dom.clearGameBtn.textContent = 'Очистити';
+  dom.analyzedCount.textContent = '0';
+  dom.whiteAccuracy.textContent = '—';
+  dom.blackAccuracy.textContent = '—';
+  dom.inaccuracyCount.textContent = '0';
+  dom.mistakeCount.textContent = '0';
+  dom.blunderCount.textContent = '0';
+  dom.summaryFoot.textContent = 'Спочатку потрібно проаналізувати партію';
+  dom.chartEmpty.classList.remove('hidden');
+  dom.analysisProgress.classList.add('hidden');
+  dom.analysisContent.classList.add('hidden');
+  dom.analysisEmpty.classList.remove('hidden');
+
+  renderMoveList();
+  renderPosition();
+  drawChart();
+  closePgnModal();
+  showToast(`Завантажено партію: ${moves.length} ходів`);
+}
+
+function clearGame() {
+  invalidateActiveRun();
+  state.game = new Chess();
+  state.headers = {};
+  state.moves = [];
+  state.fens = [DEFAULT_FEN];
+  state.startFen = DEFAULT_FEN;
+  state.currentPly = 0;
+  state.analysis = [];
+  state.evaluations = [];
+  state.analyzed = false;
+  state.analyzing = false;
+  state.cancelRequested = false;
+  state.hintLevel = 0;
+  state.playMode = true;
+  state.aiThinking = false;
+  state.selectedSquare = null;
+  state.pendingPromotion = null;
+
+  dom.whiteName.textContent = 'Білі';
+  dom.blackName.textContent = 'Чорні';
+  dom.whiteRating.textContent = 'Гравець 1';
+  dom.blackRating.textContent = 'Гравець 2';
+  dom.eventName.textContent = 'Нова гра · локально на одному пристрої';
+  dom.gameDate.textContent = 'Клікни фігуру, потім поле призначення';
+  dom.movesCountBadge.textContent = '0';
+  dom.movesFooterText.textContent = 'Локальна гра';
+  dom.analyzeBtn.disabled = true;
+  dom.reanalyzeBtn.disabled = true;
+  dom.clearGameBtn.disabled = false;
+  dom.clearGameBtn.textContent = 'Нова гра';
+  dom.playControls.classList.remove('hidden');
+  dom.boardHint.textContent = 'Гра: обери фігуру та поле · ← → перегляд ходів';
+  dom.analysisEmpty.classList.remove('hidden');
+  dom.analysisContent.classList.add('hidden');
+  dom.analysisProgress.classList.add('hidden');
+  dom.whiteAccuracy.textContent = '—';
+  dom.blackAccuracy.textContent = '—';
+  dom.analyzedCount.textContent = '0';
+  dom.inaccuracyCount.textContent = '0';
+  dom.mistakeCount.textContent = '0';
+  dom.blunderCount.textContent = '0';
+  dom.summaryFoot.textContent = 'Зіграй партію або завантаж PGN';
+  dom.chartEmpty.classList.remove('hidden');
+  dom.evalBarWhite.style.height = '50%';
+  dom.evalBarScore.textContent = '0.0';
+  closePromotionModal();
+  renderMoveList();
+  renderPosition();
+  drawChart();
+}
+
+function openPgnModal(value = '') {
+  dom.pgnTextarea.value = value;
+  dom.pgnError.textContent = '';
+  dom.pgnModal.classList.remove('hidden');
+  dom.pgnTextarea.focus();
+}
+function closePgnModal() { dom.pgnModal.classList.add('hidden'); }
+
+function renderMoveList() {
+  if (!state.moves.length) {
+    dom.movesList.innerHTML = `<div class="empty-moves"><div class="empty-icon">♟</div><strong>${state.playMode ? 'Твоя партія починається тут' : 'Ходів поки немає'}</strong><span>${state.playMode ? 'Зроби перший хід на дошці. Можна грати за обидві сторони.' : 'Завантаж PGN-файл або почни нову гру.'}</span></div>`;
+    dom.movesCountBadge.textContent = '0';
+    return;
+  }
+  const rows = [];
+  for (let i = 0; i < state.moves.length; i += 2) {
+    const white = state.moves[i];
+    const black = state.moves[i + 1];
+    const whiteResult = state.analysis[i];
+    const blackResult = state.analysis[i + 1];
+    rows.push(`<div class="move-row">
+      <span class="move-number">${Math.floor(i / 2) + 1}.</span>
+      ${moveButton(i, white, whiteResult)}
+      ${black ? moveButton(i + 1, black, blackResult) : '<span></span>'}
+    </div>`);
+  }
+  dom.movesList.innerHTML = rows.join('');
+  dom.movesCountBadge.textContent = state.moves.length;
+  dom.movesList.querySelectorAll('[data-ply]').forEach((button) => {
+    button.addEventListener('click', () => goToPly(Number(button.dataset.ply) + 1));
+  });
+}
+
+function moveButton(index, move, result) {
+  const quality = result?.quality || '';
+  const colorClass = result ? (['inaccuracy', 'mistake', 'blunder'].includes(quality) ? quality : 'best') : 'unrated';
+  const active = state.currentPly === index + 1 ? 'active' : '';
+  const mark = result ? `<i class="move-mark"></i>` : '';
+  return `<button class="move-cell ${colorClass} ${active}" data-ply="${index}" type="button" title="${escapeHtml(move.san)}">
+    ${mark}<span class="move-san">${escapeHtml(move.san)}</span>
+  </button>`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
+function gameAtPly(ply = state.currentPly) {
+  if (state.trainingPuzzle && state.trainingGame) return state.trainingGame;
+  const game = new Chess();
+  try { game.load(state.startFen || DEFAULT_FEN); } catch { game.load(DEFAULT_FEN); }
+  for (const move of state.moves.slice(0, Math.max(0, Math.min(ply, state.moves.length)))) {
+    try {
+      game.move({ from: move.from, to: move.to, promotion: move.promotion });
+    } catch { break; }
+  }
+  return game;
+}
+
+function renderPosition() {
+  if (!state.fens.length) state.fens = [state.startFen || DEFAULT_FEN];
+  const fen = state.trainingPuzzle ? state.trainingGame.fen() : state.fens[Math.min(state.currentPly, state.fens.length - 1)];
+  const lastMove = state.trainingPuzzle ? state.trainingPuzzle.lastMove : (state.currentPly > 0 ? state.moves[state.currentPly - 1] : null);
+  renderBoard(fen, lastMove);
+  const game = gameAtPly();
+  const turn = game.turn() === 'w' ? 'white' : 'black';
+  if (state.playMode && game.isCheckmate()) {
+    dom.turnLabel.textContent = `Мат! Перемогли ${turn === 'white' ? 'чорні' : 'білі'}`;
+  } else if (state.playMode && game.isDraw()) {
+    dom.turnLabel.textContent = 'Нічия';
+  } else if (game.isCheck()) {
+    dom.turnLabel.textContent = turn === 'white' ? 'Шах білим' : 'Шах чорним';
+  } else {
+    dom.turnLabel.textContent = turn === 'white' ? 'Хід білих' : 'Хід чорних';
+  }
+  const sideDot = dom.turnLabel.previousElementSibling;
+  if (sideDot) sideDot.className = `side-dot ${turn === 'white' ? 'white-dot' : 'black-dot'}`;
+  dom.moveCounter.textContent = state.trainingPuzzle ? `Тренування ${state.trainingIndex + 1} / ${state.trainingQueue.length}` : `${state.currentPly} / ${state.moves.length}`;
+  updateNavigation();
+  renderMoveList();
+  renderSelectedAnalysis();
+  updateEvalBarAtCurrentPly();
+  updatePlayControls();
+  drawChart();
+}
+
+function renderBoard(fen, lastMove) {
+  const chess = new Chess();
+  try { chess.load(fen); } catch { chess.load(DEFAULT_FEN); }
+  const rows = chess.board();
+  const rankOrder = state.flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+  const fileOrder = state.flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+  const lastFrom = lastMove?.from;
+  const lastTo = lastMove?.to;
+  const selectedAnalysis = state.currentPly > 0 ? state.analysis[state.currentPly - 1] : null;
+  const hintFrom = state.hintLevel >= 1 ? selectedAnalysis?.bestUci?.slice(0, 2) : null;
+  const hintTo = state.hintLevel >= 2 ? selectedAnalysis?.bestUci?.slice(2, 4) : null;
+  const legalMap = new Map();
+  if (state.playMode && state.selectedSquare && !gameAtPly().isGameOver()) {
+    for (const move of gameAtPly().moves({ square: state.selectedSquare, verbose: true })) {
+      legalMap.set(move.to, Boolean(move.captured));
+    }
+  }
+  const squares = [];
+
+  for (const rowIndex of rankOrder) {
+    for (const fileIndex of fileOrder) {
+      const piece = rows[rowIndex][fileIndex];
+      const file = 'abcdefgh'[fileIndex];
+      const rank = 8 - rowIndex;
+      const squareName = `${file}${rank}`;
+      const isLight = (rowIndex + fileIndex) % 2 === 0;
+      const classes = ['square', isLight ? 'light' : 'dark'];
+      if (squareName === lastFrom) classes.push('last-from');
+      if (squareName === lastTo) classes.push('last-to');
+      if (squareName === state.selectedSquare) classes.push('selected');
+      if (legalMap.has(squareName)) classes.push(legalMap.get(squareName) ? 'legal-capture' : 'legal-target');
+      if (squareName === hintFrom) classes.push('hint-from');
+      if (squareName === hintTo) classes.push('hint-to');
+      const symbol = piece ? PIECES[`${piece.color}${piece.type}`] : '';
+      const rankLabel = (state.flipped ? fileIndex === 7 : fileIndex === 0) ? `<span class="coord coord-rank">${rank}</span>` : '';
+      const fileLabel = (state.flipped ? rowIndex === 0 : rowIndex === 7) ? `<span class="coord coord-file">${file}</span>` : '';
+      const pieceHtml = piece ? `<span class="piece ${piece.color === 'w' ? 'white-piece' : 'black-piece'}">${symbol}</span>` : '';
+      squares.push(`<button type="button" class="${classes.join(' ')}" data-square="${squareName}" aria-label="${squareName}${piece ? ` ${piece.color === 'w' ? 'біла' : 'чорна'} фігура` : ''}" ${state.playMode && !state.analyzing && !state.aiThinking && !(state.opponent === 'engine' && gameAtPly().turn() !== state.humanColor) ? '' : 'disabled'}>${rankLabel}${pieceHtml}${fileLabel}</button>`);
+    }
+  }
+  dom.board.innerHTML = squares.join('');
+}
+
+function updateNavigation() {
+  const max = state.moves.length;
+  dom.toStartBtn.disabled = !max || state.currentPly === 0;
+  dom.prevBtn.disabled = !max || state.currentPly === 0;
+  dom.nextBtn.disabled = !max || state.currentPly >= max;
+  dom.toEndBtn.disabled = !max || state.currentPly >= max;
+}
+
+function updatePlayControls() {
+  if (!dom.playControls) return;
+  dom.playControls.classList.toggle('hidden', !state.playMode);
+  if (!state.playMode) return;
+  const game = gameAtPly();
+  const finished = game.isGameOver();
+  dom.undoMoveBtn.disabled = state.currentPly === 0;
+  dom.exportPgnBtn.disabled = state.moves.length === 0;
+  if (finished) {
+    dom.playStatusText.textContent = game.isCheckmate()
+      ? `Мат! ${game.turn() === 'w' ? 'Чорні' : 'Білі'} перемогли.`
+      : 'Партія завершилася внічию.';
+  } else if (game.isCheck()) {
+    dom.playStatusText.textContent = `Шах! Хід ${game.turn() === 'w' ? 'білих' : 'чорних'}.`;
+  } else if (state.opponent === 'engine' && game.turn() !== state.humanColor) {
+    dom.playStatusText.textContent = state.aiThinking ? 'Stockfish думає…' : 'Хід Stockfish.';
+  } else {
+    dom.playStatusText.textContent = `Хід ${game.turn() === 'w' ? 'білих' : 'чорних'}. Обери фігуру та поле призначення.`;
+  }
+}
+
+function goToPly(ply) {
+  if (!state.moves.length) return;
+  const nextPly = Math.max(0, Math.min(state.moves.length, ply));
+  if (nextPly !== state.currentPly) {
+    state.hintLevel = 0;
+    state.selectedSquare = null;
+  }
+  state.currentPly = nextPly;
+  renderPosition();
+  const active = dom.movesList.querySelector('.move-cell.active');
+  if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function handleBoardSquareClick(event) {
+  if (!state.playMode || state.analyzing || state.aiThinking || (state.opponent === 'engine' && gameAtPly().turn() !== state.humanColor)) return;
+  const squareButton = event.target.closest('[data-square]');
+  if (!squareButton) return;
+  const square = squareButton.dataset.square;
+  const game = gameAtPly();
+  if (game.isGameOver()) {
+    showToast(game.isCheckmate() ? 'Партія завершена матом. Почни нову гру.' : 'Партія завершена внічию. Почни нову гру.');
+    return;
+  }
+
+  if (state.selectedSquare) {
+    if (square === state.selectedSquare) {
+      state.selectedSquare = null;
+      renderPosition();
+      return;
+    }
+    const candidates = game.moves({ square: state.selectedSquare, verbose: true }).filter((move) => move.to === square);
+    if (candidates.length) {
+      const promotion = candidates.some((move) => move.promotion);
+      if (promotion) {
+        state.pendingPromotion = { from: state.selectedSquare, to: square };
+        dom.promotionModal.classList.remove('hidden');
+        return;
+      }
+      commitLocalMove(state.selectedSquare, square);
+      return;
+    }
+  }
+
+  const piece = game.get(square);
+  if (piece && piece.color === game.turn()) {
+    state.selectedSquare = square;
+  } else {
+    state.selectedSquare = null;
+  }
+  renderPosition();
+}
+
+function commitLocalMove(from, to, promotion = undefined, fromEngine = false) {
+  if (state.trainingPuzzle && !fromEngine) {
+    const uci = `${from}${to}${promotion || ''}`;
+    let move;
+    try { move = state.trainingGame.move({ from, to, ...(promotion ? { promotion } : {}) }); } catch { move = null; }
+    if (!move) { showToast('Нелегальний хід. Спробуй ще раз.'); return; }
+    state.selectedSquare = null;
+    if (uci === state.trainingPuzzle.expectedUci) {
+      state.trainingPuzzle.solved = true;
+      const feedback = $('puzzleFeedback');
+      feedback.className = 'puzzle-feedback solved';
+      feedback.textContent = `Правильно! ${move.san} — найкращий хід за Stockfish. ${state.trainingPuzzle.explanation}`;
+      $('puzzleNextBtn').disabled = false;
+      $('puzzleHintBtn').disabled = true;
+      showToast('Задачу розв’язано!');
+    } else {
+      state.trainingGame.undo();
+      const feedback = $('puzzleFeedback');
+      feedback.className = 'puzzle-feedback retry';
+      feedback.textContent = 'Це легальний хід, але не найкращий. Подумай ще: перевір шахи, взяття та загрози.';
+      state.trainingPuzzle.attempts += 1;
+    }
+    renderPosition();
+    return;
+  }
+  const game = gameAtPly();
+  let move;
+  try { move = game.move({ from, to, ...(promotion ? { promotion } : {}) }); }
+  catch { move = null; }
+  if (!move) {
+    showToast('Цей хід неможливий за правилами шахів.');
+    state.selectedSquare = null;
+    renderPosition();
+    return;
+  }
+
+  state.moves = [...state.moves.slice(0, state.currentPly), move];
+  state.fens = [state.startFen || DEFAULT_FEN, ...state.moves.map((item) => item.after)];
+  state.currentPly = state.moves.length;
+  state.game = game;
+  state.headers = {};
+  state.selectedSquare = null;
+  state.pendingPromotion = null;
+  state.hintLevel = 0;
+  state.analysis = [];
+  state.evaluations = [];
+  state.analyzed = false;
+  state.playMode = true;
+  dom.whiteName.textContent = 'Білі';
+  dom.blackName.textContent = 'Чорні';
+  dom.eventName.textContent = 'Локальна партія · двоє гравців';
+  dom.gameDate.textContent = 'Збережи партію у форматі PGN';
+  dom.movesFooterText.textContent = `${state.moves.length} півходів · локальна гра`;
+  dom.analyzeBtn.disabled = false;
+  dom.reanalyzeBtn.disabled = false;
+  dom.clearGameBtn.disabled = false;
+  dom.clearGameBtn.textContent = 'Нова гра';
+  dom.analysisEmpty.classList.remove('hidden');
+  dom.analysisContent.classList.add('hidden');
+  dom.analysisProgress.classList.add('hidden');
+  dom.chartEmpty.classList.remove('hidden');
+  dom.whiteAccuracy.textContent = '—';
+  dom.blackAccuracy.textContent = '—';
+  dom.analyzedCount.textContent = '0';
+  dom.inaccuracyCount.textContent = '0';
+  dom.mistakeCount.textContent = '0';
+  dom.blunderCount.textContent = '0';
+  dom.summaryFoot.textContent = 'Партію ще не проаналізовано';
+  dom.evalBarWhite.style.height = '50%';
+  dom.evalBarScore.textContent = '0.0';
+  renderPosition();
+  if (game.isCheckmate()) showToast(`Мат! ${game.turn() === 'w' ? 'Чорні' : 'Білі'} перемогли.`, 4200);
+  else if (game.isDraw()) showToast('Нічия! Партію завершено.', 3500);
+  else if (game.isCheck()) showToast(`Шах! Хід ${game.turn() === 'w' ? 'білих' : 'чорних'}.`);
+
+  if (!fromEngine && state.opponent === 'engine' && !game.isGameOver() && game.turn() !== state.humanColor) {
+    requestEngineMove();
+  }
+}
+
+async function requestEngineMove() {
+  if (state.aiThinking || state.opponent !== 'engine') return;
+  const game = gameAtPly();
+  if (game.isGameOver() || game.turn() === state.humanColor) return;
+  state.aiThinking = true;
+  state.selectedSquare = null;
+  dom.playStatusText.textContent = 'Stockfish думає…';
+  renderPosition();
+  try {
+    await ensureEngine();
+    const result = await engineSearch(game.fen(), state.aiDepth);
+    if (state.opponent !== 'engine' || !state.playMode) return;
+    const uci = result.bestmove;
+    if (!uci || uci === '(none)' || uci === '0000') throw new Error('Stockfish не знайшов допустимого ходу.');
+    commitLocalMove(uci.slice(0, 2), uci.slice(2, 4), uci[4] || undefined, true);
+  } catch (error) {
+    showToast(`Не вдалося зробити хід Stockfish: ${error.message || error}`, 5000);
+    dom.playStatusText.textContent = 'Stockfish недоступний. Перевір інтернет і спробуй ще раз.';
+  } finally {
+    state.aiThinking = false;
+    renderPosition();
+  }
+}
+
+function configureOpponent() {
+  state.opponent = dom.opponentMode.value;
+  state.humanColor = dom.humanSide.value;
+  state.aiDepth = Number(dom.aiLevel.value) || 7;
+  dom.humanSideWrap.classList.toggle('hidden', state.opponent !== 'engine');
+  dom.aiLevelWrap.classList.toggle('hidden', state.opponent !== 'engine');
+  clearGame();
+  state.opponent = dom.opponentMode.value;
+  state.humanColor = dom.humanSide.value;
+  state.aiDepth = Number(dom.aiLevel.value) || 7;
+  if (state.opponent === 'engine' && state.humanColor === 'b') requestEngineMove();
+  else renderPosition();
+  showToast(state.opponent === 'engine' ? 'Гра проти Stockfish готова.' : 'Режим гри удвох увімкнено.');
+}
+
+function closePromotionModal() {
+  if (dom.promotionModal) dom.promotionModal.classList.add('hidden');
+  state.pendingPromotion = null;
+}
+
+function exportLocalPgn() {
+  if (!state.moves.length) return;
+  const game = gameAtPly(state.moves.length);
+  game.setHeader('Event', 'Chess Inspector Local Game');
+  game.setHeader('White', 'White');
+  game.setHeader('Black', 'Black');
+  game.setHeader('Date', new Date().toISOString().slice(0, 10).replaceAll('-', '.'));
+  game.setHeader('Result', game.isCheckmate() ? (game.turn() === 'w' ? '0-1' : '1-0') : game.isDraw() ? '1/2-1/2' : '*');
+  const pgn = game.pgn({ maxWidth: 80, newline: '\n' });
+  const blob = new Blob([pgn], { type: 'application/x-chess-pgn;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'chess-inspector-game.pgn';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showToast('PGN-файл збережено. Його можна завантажити для аналізу.');
+}
+
+function evalToCp(score) {
+  if (!score) return 0;
+  if (score.type === 'cp') return score.value;
+  const sign = score.value >= 0 ? 1 : -1;
+  return sign * (10000 - Math.min(99, Math.abs(score.value)) * 100);
+}
+
+function cpToWhite(cp, fen) {
+  const activeColor = fen.split(' ')[1];
+  return activeColor === 'w' ? cp : -cp;
+}
+
+function mateToWhite(mate, fen) {
+  if (mate === null || mate === undefined) return null;
+  return fen.split(' ')[1] === 'w' ? mate : -mate;
+}
+
+function formatEval(cp, mate = null) {
+  if (mate !== null && mate !== undefined) return mate > 0 ? `#${mate}` : `−#${Math.abs(mate)}`;
+  const pawns = cp / 100;
+  const sign = pawns > 0 ? '+' : '';
+  return `${sign}${pawns.toFixed(2)}`;
+}
+
+function parseInfo(line) {
+  const depthMatch = line.match(/\bdepth (\d+)/);
+  const scoreMatch = line.match(/\bscore (cp|mate) (-?\d+)/);
+  const pvMatch = line.match(/\bpv (.+)$/);
+  let score = null;
+  if (scoreMatch) score = { type: scoreMatch[1], value: Number(scoreMatch[2]) };
+  return {
+    depth: depthMatch ? Number(depthMatch[1]) : 0,
+    score,
+    pv: pvMatch ? pvMatch[1].trim().split(/\s+/) : [],
+  };
+}
+
+function ensureEngine() {
+  if (state.engineReady) return Promise.resolve();
+  if (state.engineReadyPromise) return state.engineReadyPromise;
+
+  state.engineReadyPromise = new Promise((resolve, reject) => {
+    setEngineStatus('Завантаження рушія…', 'loading');
+    const worker = new Worker(`./stockfish-loader.js?version=${encodeURIComponent(state.engineVersion)}&flavor=${encodeURIComponent(state.engineFlavor)}`);
+    state.engine = worker;
+    let uciOk = false;
+    let readyOk = false;
+    let settled = false;
+    const timeout = setTimeout(() => {
+      fail(new Error('Stockfish не відповідає. Перевір інтернет-з’єднання та спробуй ще раз.'));
+    }, 45000);
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (state.engine === worker) state.engine = null;
+      worker.terminate();
+      state.engineCancel = null;
+      reject(error);
+    };
+    state.engineCancel = fail;
+
+    worker.onerror = (event) => {
+      const location = event.filename ? ` (${event.filename}${event.lineno ? `:${event.lineno}` : ''})` : '';
+      fail(new Error(`Не вдалося запустити Stockfish: ${event.message || 'помилка Worker'}${location}. Перевір доступ до CDN або локальні файли кореневої папки сайту.`));
+    };
+
+    worker.onmessage = (event) => {
+      const line = typeof event.data === 'string' ? event.data : String(event.data ?? '');
+      if (line.startsWith('engine-progress:')) { setEngineStatus(line.slice('engine-progress:'.length).trim(), 'loading'); return; }
+      if (line.startsWith('loader-error:')) {
+        fail(new Error(line.slice('loader-error:'.length).trim()));
+        return;
+      }
+      if (line.includes('uciok') && !uciOk) {
+        uciOk = true;
+        worker.postMessage('setoption name Hash value 32');
+        worker.postMessage('isready');
+      }
+      if (line.includes('readyok') && uciOk && !readyOk) {
+        readyOk = true;
+        settled = true;
+        clearTimeout(timeout);
+        state.engineCancel = null;
+        state.engineReady = true;
+        setEngineStatus(`Stockfish ${state.engineVersion.split('.')[0]} готовий`, 'ready');
+        resolve();
+      }
+      if (line.startsWith('info ') && state.activeSearch) {
+        const info = parseInfo(line);
+        if (info.score) state.activeSearch.lastInfo = info;
+        if (info.depth && state.activeSearch.onInfo) state.activeSearch.onInfo(info);
+      }
+      if (line.startsWith('bestmove ') && state.activeSearch) {
+        const job = state.activeSearch;
+        state.activeSearch = null;
+        job.resolve({
+          bestmove: line.split(/\s+/)[1],
+          score: job.lastInfo?.score || { type: 'cp', value: 0 },
+          depth: job.lastInfo?.depth || 0,
+          pv: job.lastInfo?.pv || [],
+        });
+      }
+    };
+
+    worker.postMessage('uci');
+  }).catch((error) => {
+    state.engine?.terminate();
+    state.engine = null;
+    state.engineCancel = null;
+    state.engineReady = false;
+    state.engineReadyPromise = null;
+    setEngineStatus(error.message === 'Аналіз зупинено.' ? 'Рушій не запущено' : 'Рушій недоступний');
+    throw error;
+  });
+
+  return state.engineReadyPromise;
+}
+
+function engineSearch(fen, depth, onInfo = null) {
+  return new Promise((resolve, reject) => {
+    if (!state.engine || !state.engineReady) {
+      reject(new Error('Stockfish ще не готовий.'));
+      return;
+    }
+    if (state.activeSearch) {
+      reject(new Error('Попередній пошук ще виконується.'));
+      return;
+    }
+    state.activeSearch = { resolve, reject, lastInfo: null, onInfo };
+    state.engine.postMessage(`position fen ${fen}`);
+    state.engine.postMessage(`go depth ${depth}`);
+  });
+}
+
+function uciToSan(fen, uci) {
+  if (!uci || uci === '(none)' || uci === '0000') return '—';
+  try {
+    const chess = new Chess();
+    chess.load(fen);
+    const move = chess.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      promotion: uci.length > 4 ? uci[4] : undefined,
+    });
+    return move?.san || uci;
+  } catch { return uci; }
+}
+
+const PIECE_NAMES_UK = {
+  p: 'пішака', n: 'коня', b: 'слона', r: 'туру', q: 'ферзя', k: 'короля',
+};
+
+function getBestMoveInfo(fen, uci) {
+  if (!uci || uci === '(none)' || uci === '0000') return null;
+  try {
+    const chess = new Chess();
+    chess.load(fen);
+    const piece = chess.get(uci.slice(0, 2));
+    const move = chess.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      promotion: uci.length > 4 ? uci[4] : undefined,
+    });
+    if (!move) return null;
+    return {
+      san: move.san,
+      from: move.from,
+      to: move.to,
+      piece: piece ? PIECE_NAMES_UK[piece.type] || 'фігуру' : 'фігуру',
+      promotion: move.promotion || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function describeBestReply(fen, pv) {
+  if (!pv?.length) return 'Рушій не знайшов короткої форсованої відповіді в основному варіанті.';
+  try {
+    const chess = new Chess();
+    chess.load(fen);
+    const uci = pv[0];
+    const reply = chess.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      promotion: uci.length > 4 ? uci[4] : undefined,
+    });
+    if (!reply) return `Рушій пропонує відповідь ${uci}.`;
+    if (reply.san.includes('#')) return `Найсильніша відповідь — ${reply.san}: це мат. Перевір, чи не дозволив цей хід вирішальну атаку на короля.`;
+    if (reply.captured) {
+      const capturedName = PIECE_NAMES_UK[reply.captured] || 'фігуру';
+      return `Після цього ходу суперник може зіграти ${reply.san} і забрати ${capturedName} на ${reply.to}. Це тактична причина втрати матеріалу.`;
+    }
+    if (reply.san.includes('+')) return `Найсильніша відповідь — ${reply.san}: суперник отримує шах і змушує реагувати на загрозу королю.`;
+    return `Найсильніша відповідь суперника за Stockfish — ${reply.san}. Подивись, яку позиційну або тактичну перевагу дає це продовження.`;
+  } catch {
+    return 'Після зіграного ходу рушій знайшов сильне продовження суперника. Переглянь лінію нижче.';
+  }
+}
+
+function explainMove(result) {
+  const sideName = result.side === 'white' ? 'Білі' : 'Чорні';
+  if (result.quality === 'best') return `${sideName} зіграли хід, який збігається з першим вибором Stockfish.`;
+  if (result.quality === 'excellent' || result.quality === 'good') {
+    return `${sideName} зіграли практично сильний хід. За оцінкою рушія різниця з найкращим продовженням невелика.`;
+  }
+  const loss = (result.lossCp / 100).toFixed(2);
+  const severity = result.quality === 'blunder' ? 'Груба помилка' : result.quality === 'mistake' ? 'Помилка' : 'Неточність';
+  return `${severity}: ${sideName.toLowerCase()} зіграли ${result.san}, хоча Stockfish віддає перевагу ${result.bestSan || 'іншому ходу'}. Оцінка позиції погіршилася приблизно на ${loss} пішака.`;
+}
+
+function renderHints(result) {
+  if (!result) return;
+  const info = getBestMoveInfo(state.fens[state.currentPly - 1], result.bestUci);
+  const level = Math.min(3, state.hintLevel);
+  dom.hintStep.textContent = `${level} / 3`;
+  dom.hintBtn.disabled = level >= 3 || !info;
+  dom.hintBtn.textContent = level === 0 ? 'Отримати підказку' : level === 1 ? 'Ще підказка' : level === 2 ? 'Показати відповідь' : 'Підказки завершені';
+  if (!level) {
+    dom.hintText.textContent = 'Спробуй сам знайти сильніший хід. Підказка не відкриє відповідь одразу.';
+  } else if (!info) {
+    dom.hintText.textContent = 'Для цієї позиції немає доступного найкращого ходу (можливо, партія вже завершена).';
+  } else if (level === 1) {
+    dom.hintText.textContent = `Підказка 1/3: зверни увагу на ${info.piece} на полі ${info.from}. Саме ця фігура має зіграти.`;
+  } else if (level === 2) {
+    dom.hintText.textContent = `Підказка 2/3: перемісти ${info.piece} з ${info.from} на ${info.to}. Поля підсвічені на дошці.`;
+  } else {
+    const line = result.bestLine || info.san;
+    dom.hintText.textContent = `Відповідь: ${info.san}. Найкраще продовження: ${line}.`;
+  }
+}
+
+function classifyMove(loss, isBest) {
+  if (isBest) return 'best';
+  if (loss <= 10) return 'excellent';
+  if (loss <= 35) return 'good';
+  if (loss <= 90) return 'inaccuracy';
+  if (loss <= 200) return 'mistake';
+  return 'blunder';
+}
+
+function qualityLabel(quality) {
+  return QUALITY[quality] || QUALITY.good;
+}
+
+function accuracyFromLosses(results) {
+  if (!results.length) return null;
+  const avg = results.reduce((sum, item) => sum + Math.max(0, item.lossCp), 0) / results.length;
+  return Math.max(0, Math.min(100, 100 * Math.exp(-avg / 190)));
+}
+
+function setProgress(done, total, detail, label = 'Аналіз партії') {
+  const percent = total ? Math.round((done / total) * 100) : 0;
+  dom.progressLabel.textContent = label;
+  dom.progressPercent.textContent = `${percent}%`;
+  dom.progressDetail.textContent = detail;
+  dom.progressFill.style.width = `${percent}%`;
+}
+
+function updateTrainingCoach() {
+  const mistakes = state.analysis.filter((item) => ['inaccuracy', 'mistake', 'blunder'].includes(item.quality));
+  const blunders = mistakes.filter((item) => item.quality === 'blunder').length;
+  const missedCaptures = mistakes.filter((item) => /x/.test(item.bestSan || '') && !/x/.test(item.san || '')).length;
+  const checksMissed = mistakes.filter((item) => /\+|#/.test(item.bestSan || '') && !/[+#]/.test(item.san || '')).length;
+  const totals = JSON.parse(localStorage.getItem('ci-training-stats') || '{"games":0,"inaccuracies":0,"mistakes":0,"blunders":0,"missedCaptures":0,"missedChecks":0}');
+  const analysisKey = `${state.engineVersion}|${state.moves.map(m => m.san).join(' ')}`;
+  const seen = JSON.parse(localStorage.getItem('ci-training-seen') || '[]');
+  const isNewAnalysis = !seen.includes(analysisKey);
+  if (isNewAnalysis) { totals.games += 1; seen.push(analysisKey); if (seen.length > 100) seen.shift(); localStorage.setItem('ci-training-seen', JSON.stringify(seen)); }
+  if (isNewAnalysis) totals.inaccuracies += state.analysis.filter((x) => x.quality === 'inaccuracy').length;
+  if (isNewAnalysis) {
+    totals.mistakes += state.analysis.filter((x) => x.quality === 'mistake').length;
+    totals.blunders += blunders;
+    totals.missedCaptures += missedCaptures;
+    totals.missedChecks += checksMissed;
+  }
+  localStorage.setItem('ci-training-stats', JSON.stringify(totals));
+  const plan = [];
+  if (blunders) plan.push(`Перевірка загроз перед ходом: ${blunders} груб. помилок у цій партії.`);
+  if (missedCaptures) plan.push(`Тактика та виграш матеріалу: щонайменше ${missedCaptures} раз(и) не помічено найкраще взяття.`);
+  if (checksMissed) plan.push(`Шахові загрози: ${checksMissed} раз(и) пропущено сильний шах або матову загрозу.`);
+  if (!plan.length) plan.push('Продовжуй тренувати розрахунок варіантів: у цій партії грубих тактичних пропусків не виявлено.');
+  dom.trainingSummary.textContent = `Проаналізовано партій на цьому пристрої: ${totals.games}. У поточній партії: ${mistakes.length} ходів із неточностями або помилками, з них ${blunders} грубих.`;
+  dom.trainingPlan.innerHTML = plan.map((item, i) => `<div class="training-item"><b>${i + 1}.</b><span>${item}</span></div>`).join('');
+}
+
+function startTraining() {
+  if (!state.analyzed) { showToast('Спочатку завантаж PGN і проаналізуй партію.'); return; }
+  state.trainingQueue = state.analysis.filter(item => ['inaccuracy','mistake','blunder'].includes(item.quality) && item.bestUci && item.bestUci !== item.playedUci).map(item => ({ ...item, fen: state.fens[item.ply] }));
+  state.trainingIndex = 0;
+  if (!state.trainingQueue.length) { showToast('У цій партії немає знайдених помилок для тренування.'); return; }
+  $('puzzleArea').classList.remove('hidden');
+  loadTrainingPuzzle();
+  $('puzzleArea').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function loadTrainingPuzzle() {
+  const item = state.trainingQueue[state.trainingIndex];
+  if (!item) { $('puzzlePrompt').textContent = 'Тренування завершено!'; $('puzzleFeedback').textContent = 'Ти пройшов усі знайдені помилки цієї партії.'; $('puzzleNextBtn').disabled = true; return; }
+  state.trainingPuzzle = { ...item, expectedUci: item.bestUci, solved: false, attempts: 0, lastMove: null };
+  state.trainingGame = new Chess(item.fen);
+  state.selectedSquare = null;
+  $('puzzlePrompt').textContent = `${item.side === 'white' ? 'Білі' : 'Чорні'} ходять. У партії було зіграно ${item.san} (${item.quality === 'blunder' ? 'груба помилка' : item.quality === 'mistake' ? 'помилка' : 'неточність'}). Знайди сильніший хід.`;
+  $('puzzleFeedback').className = 'puzzle-feedback';
+  $('puzzleFeedback').textContent = 'Обери фігуру та поле. Ти можеш пробувати кілька разів.';
+  $('puzzleHintBtn').disabled = false;
+  $('puzzleNextBtn').disabled = true;
+  $('puzzleHintText').textContent = 'Підказка прихована.';
+  $('puzzleProgress').textContent = `Задача ${state.trainingIndex + 1} з ${state.trainingQueue.length}`;
+  state.playMode = true;
+  renderPosition();
+}
+function exitTraining() {
+  state.trainingPuzzle = null; state.trainingGame = null; state.selectedSquare = null;
+  $('puzzleArea').classList.add('hidden');
+  renderPosition();
+}
+
+async function runAnalysis() {
+  if (!state.moves.length || state.analyzing) return;
+  const thisRun = ++state.runId;
+  const depth = Number(dom.depthSelect.value);
+  state.analyzing = true;
+  state.cancelRequested = false;
+  dom.cancelAnalysisBtn.textContent = 'Зупинити';
+  dom.cancelAnalysisBtn.disabled = false;
+  state.analysis = [];
+  state.evaluations = [];
+  state.analyzed = false;
+  state.hintLevel = 0;
+  dom.analyzeBtn.disabled = true;
+  dom.reanalyzeBtn.disabled = true;
+  dom.analysisEmpty.classList.add('hidden');
+  dom.analysisContent.classList.add('hidden');
+  dom.analysisProgress.classList.remove('hidden');
+  renderBoard(state.fens[state.currentPly] || state.startFen, state.currentPly > 0 ? state.moves[state.currentPly - 1] : null);
+  setProgress(0, state.moves.length + 1, 'Запуск Stockfish', 'Підготовка рушія');
+  renderMoveList();
+
+  try {
+    await ensureEngine();
+    if (thisRun !== state.runId || state.cancelRequested) throw new Error('Аналіз зупинено.');
+
+    const total = state.moves.length + 1;
+    let previous;
+    const progressFn = (info) => {
+      const depthText = info.depth ? `глибина ${info.depth}/${depth}` : 'аналіз позиції';
+      setProgress(state.evaluations.length, total, `${depthText} · оцінка оновлюється`, 'Аналіз партії');
+    };
+
+    previous = await engineSearch(state.fens[0], depth, progressFn);
+    if (thisRun !== state.runId || state.cancelRequested) throw new Error('Аналіз зупинено.');
+    state.evaluations.push({
+      cp: evalToCp(previous.score),
+      whiteCp: cpToWhite(evalToCp(previous.score), state.fens[0]),
+      mate: previous.score.type === 'mate' ? previous.score.value : null,
+      mateWhite: previous.score.type === 'mate' ? mateToWhite(previous.score.value, state.fens[0]) : null,
+      depth: previous.depth,
+      bestmove: previous.bestmove,
+      pv: previous.pv,
+    });
+    setProgress(1, total, `Початкова позиція · depth ${previous.depth}`, 'Аналіз партії');
+
+    for (let i = 0; i < state.moves.length; i++) {
+      if (thisRun !== state.runId || state.cancelRequested) throw new Error('Аналіз зупинено.');
+      const move = state.moves[i];
+      const beforeFen = state.fens[i];
+      const afterFen = state.fens[i + 1];
+      const playedUci = `${move.from}${move.to}${move.promotion || ''}`;
+      const bestSan = uciToSan(beforeFen, previous.bestmove);
+      const after = await engineSearch(afterFen, depth, progressFn);
+      if (thisRun !== state.runId || state.cancelRequested) throw new Error('Аналіз зупинено.');
+
+      const afterCp = evalToCp(after.score);
+      // UCI scores are relative to the side to move. After the played move
+      // the opponent is to move, so adding both scores gives the loss for mover.
+      const lossCp = Math.max(0, Math.round(evalToCp(previous.score) + afterCp));
+      const isBest = previous.bestmove === playedUci;
+      const quality = classifyMove(lossCp, isBest);
+      const side = move.color === 'w' ? 'white' : 'black';
+      const bestLine = previous.pv?.length ? uciToSanForLine(beforeFen, previous.pv) : bestSan;
+      const replyLine = after.pv?.length ? uciToSanForLine(afterFen, after.pv) : '';
+      const result = {
+        ply: i,
+        san: move.san,
+        side,
+        quality,
+        lossCp: isBest ? 0 : lossCp,
+        bestSan,
+        bestLine,
+        replyLine,
+        replyDetail: describeBestReply(afterFen, after.pv),
+        playedUci,
+        bestUci: previous.bestmove,
+        afterCp,
+        afterWhiteCp: cpToWhite(afterCp, afterFen),
+        afterMate: after.score.type === 'mate' ? after.score.value : null,
+        afterWhiteMate: after.score.type === 'mate' ? mateToWhite(after.score.value, afterFen) : null,
+        depth: after.depth,
+        pv: after.pv,
+      };
+      state.analysis.push(result);
+      state.evaluations.push({
+        cp: afterCp,
+        whiteCp: result.afterWhiteCp,
+        mate: result.afterMate,
+        mateWhite: result.afterWhiteMate,
+        depth: after.depth,
+        bestmove: after.bestmove,
+        pv: after.pv,
+      });
+      previous = after;
+      setProgress(i + 2, total, `${i + 1} / ${state.moves.length} ходів · ${move.san}`, 'Аналіз партії');
+      renderMoveList();
+      dom.analyzedCount.textContent = String(state.analysis.length);
+    }
+
+    state.analyzed = true;
+    updateTrainingCoach();
+    if (state.currentPly === 0) state.currentPly = 1;
+    setProgress(total, total, `Готово · depth ${depth}`, 'Аналіз завершено');
+    updateSummary();
+    drawChart();
+    renderMoveList();
+    renderPosition();
+    dom.analysisProgress.classList.add('hidden');
+    dom.chartEmpty.classList.add('hidden');
+    dom.movesFooterText.textContent = `${state.moves.length} ходів · аналіз завершено`;
+    showToast('Аналіз партії завершено');
+  } catch (error) {
+    if (thisRun !== state.runId) return;
+    if (error.message === 'Аналіз зупинено.') {
+      showToast('Аналіз зупинено');
+    } else {
+      console.error(error);
+      showToast(error.message || 'Не вдалося виконати аналіз', 4200);
+      dom.analysisEmpty.classList.remove('hidden');
+    }
+    if (state.analysis.length) {
+      updateSummary();
+      drawChart();
+      renderMoveList();
+      renderPosition();
+    }
+    dom.analysisProgress.classList.add('hidden');
+  } finally {
+    if (thisRun === state.runId) {
+      state.analyzing = false;
+      dom.analyzeBtn.disabled = !state.moves.length;
+      dom.reanalyzeBtn.disabled = !state.moves.length;
+      dom.cancelAnalysisBtn.textContent = 'Зупинити';
+      dom.cancelAnalysisBtn.disabled = false;
+      renderPosition();
+    }
+  }
+}
+
+function cancelAnalysis() {
+  if (!state.analyzing) return;
+  state.cancelRequested = true;
+  dom.cancelAnalysisBtn.textContent = 'Зупиняю…';
+  dom.cancelAnalysisBtn.disabled = true;
+  if (state.engine && state.activeSearch) state.engine.postMessage('stop');
+}
+
+function renderSelectedAnalysis() {
+  if (!state.analyzed || state.currentPly === 0) {
+    if (!state.analyzing) {
+      dom.analysisContent.classList.add('hidden');
+      dom.analysisEmpty.classList.remove('hidden');
+    }
+    return;
+  }
+  const result = state.analysis[state.currentPly - 1];
+  if (!result) return;
+  const meta = qualityLabel(result.quality);
+  dom.analysisEmpty.classList.add('hidden');
+  dom.analysisContent.classList.remove('hidden');
+  dom.moveQuality.className = `move-quality ${meta.className}`;
+  dom.moveQuality.textContent = meta.label;
+  dom.moveLoss.textContent = result.lossCp > 0 ? `−${(result.lossCp / 100).toFixed(2)}` : '0.00';
+  const moveNumber = Math.ceil(state.currentPly / 2);
+  const movePrefix = result.side === 'white' ? `${moveNumber}.` : `${moveNumber}...`;
+  dom.selectedMoveTitle.textContent = `${movePrefix} ${result.san}`;
+  dom.analysisExplanation.textContent = explainMove(result);
+  dom.whyBad.textContent = result.quality === 'best' || result.quality === 'excellent' || result.quality === 'good'
+    ? 'Суттєвої тактичної проблеми після цього ходу рушій не виявив. Це не означає, що хід є єдиним правильним.'
+    : `Найкраща альтернатива — ${result.bestSan || 'інший хід'}. Порівняй її з фактичним ходом і перевір, чи не залишає твій варіант фігуру без захисту або короля під атакою.`;
+  dom.opponentReply.textContent = result.replyDetail || 'Немає даних про відповідь суперника.';
+  dom.playedMove.textContent = result.san;
+  dom.bestMove.textContent = result.bestSan || '—';
+  dom.positionEval.textContent = formatEval(result.afterWhiteCp, result.afterWhiteMate);
+  dom.bestContinuation.textContent = result.bestLine || result.bestSan || '—';
+  dom.principalVariation.textContent = result.replyLine || '—';
+  renderHints(result);
+}
+
+function uciToSanForLine(startFen, uciMoves) {
+  try {
+    const chess = new Chess();
+    chess.load(startFen);
+    const san = [];
+    for (const uci of uciMoves) {
+      const move = chess.move({ from: uci.slice(0,2), to: uci.slice(2,4), promotion: uci.length > 4 ? uci[4] : undefined });
+      if (!move) break;
+      san.push(move.san);
+    }
+    return san.join(' ');
+  } catch { return uciMoves.join(' '); }
+}
+
+function updateSummary() {
+  const counts = { inaccuracy: 0, mistake: 0, blunder: 0 };
+  const white = [];
+  const black = [];
+  for (const item of state.analysis) {
+    if (counts[item.quality] !== undefined) counts[item.quality]++;
+    (item.side === 'white' ? white : black).push(item);
+  }
+  dom.inaccuracyCount.textContent = counts.inaccuracy;
+  dom.mistakeCount.textContent = counts.mistake;
+  dom.blunderCount.textContent = counts.blunder;
+  const wa = accuracyFromLosses(white);
+  const ba = accuracyFromLosses(black);
+  dom.whiteAccuracy.textContent = wa === null ? '—' : `${wa.toFixed(0)}%`;
+  dom.blackAccuracy.textContent = ba === null ? '—' : `${ba.toFixed(0)}%`;
+  dom.summaryFoot.textContent = `Знайдено ${counts.inaccuracy + counts.mistake + counts.blunder} ходів, що потребують уваги · точність орієнтовна`;
+}
+
+function updateEvalBarAtCurrentPly() {
+  if (!state.evaluations.length) {
+    dom.evalBarWhite.style.height = '50%';
+    dom.evalBarScore.textContent = '0.0';
+    return;
+  }
+  const evaluation = state.evaluations[Math.min(state.currentPly, state.evaluations.length - 1)];
+  if (!evaluation) return;
+  const cp = evaluation.whiteCp;
+  const whitePercent = Math.max(5, Math.min(95, 50 + (cp / 1200) * 50));
+  dom.evalBarWhite.style.height = `${whitePercent}%`;
+  dom.evalBarScore.textContent = evaluation.mateWhite !== null && evaluation.mateWhite !== undefined
+    ? (evaluation.mateWhite > 0 ? `#${evaluation.mateWhite}` : `−#${Math.abs(evaluation.mateWhite)}`)
+    : (Math.abs(cp) / 100).toFixed(1);
+}
+
+function drawChart() {
+  const canvas = dom.chart;
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.max(320, Math.floor(rect.width || 700));
+  const height = Math.max(120, Math.floor(rect.height || 150));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, width, height);
+  const pad = { left: 30, right: 10, top: 10, bottom: 20 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+  const midY = pad.top + plotH / 2;
+  const maxPawns = 6;
+  const y = (cp) => pad.top + (1 - (Math.max(-maxPawns, Math.min(maxPawns, cp / 100)) + maxPawns) / (2 * maxPawns)) * plotH;
+
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.fillStyle = '#657590';
+  ctx.strokeStyle = 'rgba(154,180,218,.12)';
+  ctx.lineWidth = 1;
+  for (let pawn = -6; pawn <= 6; pawn += 3) {
+    const yy = y(pawn * 100);
+    ctx.beginPath(); ctx.moveTo(pad.left, yy); ctx.lineTo(width - pad.right, yy); ctx.stroke();
+    ctx.fillText(pawn > 0 ? `+${pawn}` : `${pawn}`, 3, yy + 3);
+  }
+  ctx.setLineDash([3, 4]);
+  ctx.strokeStyle = 'rgba(154,180,218,.24)';
+  ctx.beginPath(); ctx.moveTo(pad.left, midY); ctx.lineTo(width - pad.right, midY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (!state.evaluations.length) return;
+  const values = state.evaluations.map((item) => item.whiteCp);
+  const points = values.map((cp, index) => ({
+    x: pad.left + (values.length <= 1 ? plotW / 2 : (index / (values.length - 1)) * plotW),
+    y: y(cp),
+  }));
+
+  if (points.length > 1) {
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, midY);
+    points.forEach((point) => ctx.lineTo(point.x, point.y));
+    ctx.lineTo(points[points.length - 1].x, midY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(94,153,232,.13)';
+    ctx.fill();
+    ctx.beginPath();
+    points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+    ctx.strokeStyle = '#76adf4';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  const current = points[Math.min(state.currentPly, points.length - 1)];
+  if (current) {
+    ctx.beginPath(); ctx.arc(current.x, current.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#d8ebff'; ctx.fill();
+    ctx.beginPath(); ctx.arc(current.x, current.y, 7, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(120,176,246,.45)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  ctx.fillStyle = '#657590';
+  ctx.fillText('0', pad.left, height - 5);
+  ctx.fillText(`${Math.max(0, values.length - 1)} ходів`, width - 62, height - 5);
+}
+
+// Events
+
+dom.openPgnBtn.addEventListener('click', () => dom.fileInput.click());
+dom.fileInput.addEventListener('change', async (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try { importPgn(await file.text()); }
+  catch (error) { showToast(error.message, 4500); }
+  event.target.value = '';
+});
+dom.newGameBtn.addEventListener('click', () => {
+  clearGame();
+  if (state.opponent === 'engine' && state.humanColor === 'b') requestEngineMove();
+  showToast('Нова гра готова. Білі ходять першими.');
+});
+dom.loadSampleBtn.addEventListener('click', () => {
+  try { importPgn(SAMPLE_PGN); }
+  catch (error) { showToast(error.message, 4500); }
+});
+dom.pastePgnBtn.addEventListener('click', () => openPgnModal());
+dom.closePgnModal.addEventListener('click', closePgnModal);
+dom.pgnModal.addEventListener('click', (event) => { if (event.target === dom.pgnModal) closePgnModal(); });
+dom.importPgnBtn.addEventListener('click', () => {
+  try { importPgn(dom.pgnTextarea.value); }
+  catch (error) { dom.pgnError.textContent = error.message; }
+});
+dom.clearGameBtn.addEventListener('click', () => {
+  clearGame();
+  if (state.opponent === 'engine' && state.humanColor === 'b') requestEngineMove();
+  showToast('Дошку очищено. Можна почати нову партію.');
+});
+dom.board.addEventListener('click', handleBoardSquareClick);
+dom.undoMoveBtn.addEventListener('click', () => {
+  if (state.opponent === 'engine') {
+    if (state.aiThinking) return;
+    const back = state.currentPly >= 2 ? state.currentPly - 2 : 0;
+    state.moves = state.moves.slice(0, back); state.fens = [state.startFen, ...state.moves.map(m => m.after)]; state.currentPly = back; state.game = gameAtPly(back); state.analysis = []; state.evaluations = []; state.analyzed = false; renderPosition();
+    if (state.opponent === 'engine' && gameAtPly().turn() !== state.humanColor) requestEngineMove();
+  } else goToPly(state.currentPly - 1);
+});
+dom.exportPgnBtn.addEventListener('click', exportLocalPgn);
+dom.opponentMode.addEventListener('change', configureOpponent);
+dom.humanSide.addEventListener('change', configureOpponent);
+dom.aiLevel.addEventListener('change', () => { state.aiDepth = Number(dom.aiLevel.value) || 7; });
+dom.promotionModal.addEventListener('click', (event) => {
+  if (event.target === dom.promotionModal) closePromotionModal();
+});
+dom.promotionModal.querySelectorAll('[data-promotion]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const pending = state.pendingPromotion;
+    const promotion = button.dataset.promotion;
+    closePromotionModal();
+    if (pending) commitLocalMove(pending.from, pending.to, promotion);
+  });
+});
+dom.engineVersionSelect.value = state.engineVersion;
+dom.engineFlavorSelect.value = state.engineFlavor;
+
+function restartSelectedEngine(message = 'Налаштування Stockfish змінено.') {
+  invalidateActiveRun();
+  state.engine?.terminate();
+  state.engine = null;
+  state.engineReady = false;
+  state.engineReadyPromise = null;
+  state.activeSearch = null;
+  setEngineStatus('Завантаження Stockfish…', 'loading');
+  showToast(message);
+  ensureEngine().catch((error) => showToast(error.message || 'Не вдалося завантажити Stockfish.', 5000));
+}
+
+dom.engineVersionSelect.addEventListener('change', () => {
+  const nextVersion = dom.engineVersionSelect.value;
+  if (nextVersion === state.engineVersion) return;
+  state.engineVersion = nextVersion;
+  localStorage.setItem('ci-engine-version', nextVersion);
+  restartSelectedEngine(`Обрано Stockfish ${nextVersion}. Завантажую версію…`);
+});
+
+dom.engineFlavorSelect.addEventListener('change', () => {
+  const nextFlavor = dom.engineFlavorSelect.value;
+  if (nextFlavor === state.engineFlavor) return;
+  state.engineFlavor = nextFlavor;
+  localStorage.setItem('ci-engine-flavor', nextFlavor);
+  const label = nextFlavor === 'single' ? 'Full Single (~94 МБ)' : nextFlavor === 'asm' ? 'ASM-JS (~3 МБ)' : 'Lite Single (~1,7 МБ)';
+  restartSelectedEngine(`Обрано ${label}. Завантажую рушій…`);
+});
+
+dom.loadEngineBtn.addEventListener('click', () => {
+  if (state.engineReady) { showToast('Stockfish уже завантажений і готовий.'); return; }
+  ensureEngine().then(() => showToast('Stockfish готовий до роботи.'))
+    .catch((error) => showToast(error.message || 'Не вдалося завантажити Stockfish.', 5000));
+});
+
+$('startTrainingBtn').addEventListener('click', startTraining);
+$('puzzleNextBtn').addEventListener('click', () => { state.trainingIndex += 1; loadTrainingPuzzle(); });
+$('exitTrainingBtn').addEventListener('click', exitTraining);
+$('puzzleHintBtn').addEventListener('click', () => {
+  const item = state.trainingPuzzle; if (!item) return;
+  const from = item.expectedUci.slice(0,2), to = item.expectedUci.slice(2,4);
+  item.hintLevel = Math.min(2, (item.hintLevel || 0) + 1);
+  $('puzzleHintText').textContent = item.hintLevel === 1 ? `Зверни увагу на фігуру на полі ${from}.` : `Спробуй перемістити її на ${to}.`;
+  if (item.hintLevel >= 2) $('puzzleHintBtn').disabled = true;
+});
+
+dom.analyzeBtn.addEventListener('click', runAnalysis);
+dom.reanalyzeBtn.addEventListener('click', runAnalysis);
+dom.cancelAnalysisBtn.addEventListener('click', cancelAnalysis);
+dom.hintBtn.addEventListener('click', () => {
+  if (!state.analyzed || state.currentPly === 0) return;
+  state.hintLevel = Math.min(3, state.hintLevel + 1);
+  renderSelectedAnalysis();
+  renderPosition();
+});
+dom.flipBoardBtn.addEventListener('click', () => {
+  state.flipped = !state.flipped;
+  renderPosition();
+});
+dom.toStartBtn.addEventListener('click', () => goToPly(0));
+dom.prevBtn.addEventListener('click', () => goToPly(state.currentPly - 1));
+dom.nextBtn.addEventListener('click', () => goToPly(state.currentPly + 1));
+dom.toEndBtn.addEventListener('click', () => goToPly(state.moves.length));
+document.addEventListener('keydown', (event) => {
+  if (!dom.pgnModal.classList.contains('hidden')) {
+    if (event.key === 'Escape') closePgnModal();
+    return;
+  }
+  if (!dom.promotionModal.classList.contains('hidden')) {
+    if (event.key === 'Escape') closePromotionModal();
+    return;
+  }
+  if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
+  if (event.key === 'ArrowLeft') { event.preventDefault(); goToPly(state.currentPly - 1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); goToPly(state.currentPly + 1); }
+  if (event.key.toLowerCase() === 'f') { state.flipped = !state.flipped; renderPosition(); }
+});
+window.addEventListener('resize', () => drawChart());
+
+// Drag-and-drop PGN import.
+document.addEventListener('dragover', (event) => event.preventDefault());
+document.addEventListener('drop', async (event) => {
+  event.preventDefault();
+  const file = event.dataTransfer?.files?.[0];
+  if (!file) return;
+  if (!/\.(pgn|txt)$/i.test(file.name) && file.type !== 'text/plain') {
+    showToast('Підтримуються файли .pgn та .txt');
+    return;
+  }
+  try { importPgn(await file.text()); }
+  catch (error) { showToast(error.message, 4500); }
+});
+
+// Initial local two-player board.
+dom.clearGameBtn.disabled = false;
+dom.clearGameBtn.textContent = 'Нова гра';
+renderBoard(DEFAULT_FEN, null);
+renderMoveList();
+updateNavigation();
+updatePlayControls();
+drawChart();
+setEngineStatus('Рушій не запущено');
+const savedTraining = JSON.parse(localStorage.getItem('ci-training-stats') || 'null');
+if (savedTraining?.games) dom.trainingSummary.textContent = `Твоя історія на цьому пристрої: ${savedTraining.games} проаналізованих партій · ${savedTraining.blunders} грубих помилок · ${savedTraining.missedCaptures} пропущених взяттів.`;
+dom.humanSideWrap.classList.add('hidden');
+dom.aiLevelWrap.classList.add('hidden');
+
+
+// Installable PWA shell. Engine and chess.js are fetched online on first use.
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+  </script>
+</body>
+</html>

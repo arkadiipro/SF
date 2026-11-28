@@ -1,0 +1,13 @@
+{
+  "name": "Chess Inspector",
+  "short_name": "Chess Inspector",
+  "description": "Грай у шахи та аналізуй партії Stockfish",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090e1b",
+  "theme_color": "#0b1020",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
